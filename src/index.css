@@ -6,11 +6,12 @@
    ========================================================================== */
 
 /* ---- Fonts ----------------------------------------------------------------
-   Ndot 55      dot-matrix display: hero numerals + one phrase per headline
-   Nothing 5x7  small dot-matrix: indices, years, clocks, status text
-   NType 82     grotesk headline: headings, nav, buttons, tile titles
-   NType Mono   raw data: dates, tags, metadata rows
-   Body copy stays on Inter.                                                  */
+   NType 82     headings and titles
+   Ndot 55      numerals, and the one phrase in the About statement
+   Nothing 5x7  small live readouts
+   NType Mono   dates, repo names, pull-request numbers
+   Inter        everything else: copy, labels, nav, buttons
+   Dots mean data. Red means live, or the one figure that matters.            */
 
 @font-face {
   font-family: "Ndot 55";
@@ -69,7 +70,7 @@
   --bg: var(--nu-black);
   --fg: var(--nu-paper);
   --fg-muted: var(--nu-paper-muted);
-  --fg-faint: rgba(241, 240, 246, 0.4);
+  --fg-faint: rgba(241, 240, 246, 0.5);
   --line: var(--nu-border-dark);
   --line-strong: rgba(241, 240, 246, 0.26);
   --tile: #0b0b0c;
@@ -80,12 +81,11 @@
   --tile-gap: clamp(1rem, 1.6vw, 1.5rem);
 
   /* ---- Fluid scale ---- */
-  --t-mega: clamp(3rem, 12.4vw, 11.5rem);
-  --t-xl: clamp(2.2rem, 6.2vw, 5.6rem);
-  --t-lg: clamp(1.85rem, 4.2vw, 3.5rem);
-  --t-body: clamp(0.95rem, 1vw, 1.05rem);
-  --t-label: 0.8125rem; /* NType 82 uppercase labels, 13px */
-  --t-mono: 0.75rem; /* NType Mono metadata, 12px */
+  --t-xl: clamp(2.35rem, 6.2vw, 5.6rem);
+  --t-lg: clamp(2.4rem, 5.6vw, 5rem);
+  --t-md: clamp(1.6rem, 2.6vw, 2.4rem);
+  --t-body: clamp(1rem, 1.05vw, 1.0625rem);
+  --t-small: 0.875rem;
 
   /* ---- Layout ---- */
   --gut: clamp(1rem, 4vw, 4.5rem);
@@ -112,7 +112,6 @@
 
 html {
   -webkit-text-size-adjust: 100%;
-  scroll-padding-top: clamp(4.5rem, 9vh, 6rem);
 }
 
 body {
@@ -128,6 +127,11 @@ body {
 
 body.is-ready {
   overflow-y: auto;
+}
+
+/* the mobile menu is open over the page */
+body.is-locked {
+  overflow-y: hidden;
 }
 
 h1,
@@ -215,7 +219,7 @@ button {
   --bg: var(--nu-paper);
   --fg: var(--nu-ink);
   --fg-muted: var(--nu-ink-muted);
-  --fg-faint: rgba(27, 28, 29, 0.42);
+  --fg-faint: rgba(27, 28, 29, 0.58);
   --line: var(--nu-border-light);
   --line-strong: rgba(27, 28, 29, 0.24);
   --tile: var(--nu-white);
@@ -223,36 +227,41 @@ button {
   color: var(--fg);
 }
 
-/* section label: 5x7 index, NType title, hairline rule */
-.eyebrow {
+/* section opener: title and its figure on the left, one line of context right */
+.sec-head {
   display: flex;
-  align-items: center;
-  gap: 0.85rem;
-  font-family: var(--nu-font-heading);
-  font-weight: 700;
-  font-size: var(--t-label);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1.25rem clamp(2rem, 6vw, 6rem);
+  margin-bottom: clamp(2.25rem, 5vw, 4.5rem);
+}
+
+.sec-title {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+
+.sec-title h2 {
+  font-size: var(--t-lg);
+  letter-spacing: -0.02em;
+  opacity: 0;
+}
+
+.sec-count {
+  font-family: var(--nu-font-display);
+  font-size: clamp(1.5rem, 2.6vw, 2.4rem);
+  line-height: 1;
+  color: var(--nu-accent);
+}
+
+.sec-note {
+  max-width: 44ch;
   color: var(--fg-muted);
-  margin-bottom: clamp(1.75rem, 4vw, 3rem);
 }
 
-.eyebrow::after {
-  content: "";
-  flex: 1;
-  height: 1px;
-  background: var(--line);
-}
-
-.eyebrow b {
-  font-family: var(--nu-font-label);
-  font-weight: 400;
-  font-size: 1rem;
-  letter-spacing: 0.04em;
-  color: var(--fg);
-}
-
-/* the one dot-matrix phrase per headline */
+/* the dot-matrix phrase */
 .hl {
   font-family: var(--nu-font-display);
   font-style: normal;
@@ -261,24 +270,120 @@ button {
   color: var(--nu-accent);
 }
 
-/* chip / tag */
-.chip {
-  font-family: var(--nu-font-mono);
-  font-size: var(--t-mono);
-  letter-spacing: 0.02em;
-  padding: 0.4rem 0.8rem;
+.tile {
+  background: var(--tile);
   border: 1px solid var(--line);
-  border-radius: var(--nu-radius-chip);
-  color: var(--fg-muted);
-  white-space: nowrap;
-  transition: border-color 0.35s var(--ease), color 0.35s var(--ease),
-    background 0.35s var(--ease);
+  border-radius: var(--nu-radius);
+  padding: var(--tile-pad);
 }
 
-.chip:hover {
-  border-color: transparent;
-  color: var(--nu-accent);
-  background: var(--nu-accent-muted);
+/* ---- buttons ---- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 48px;
+  padding: 0.75rem 1.5rem;
+  border: 1px solid transparent;
+  border-radius: var(--nu-radius-chip);
+  font-weight: 500;
+  line-height: 1.2;
+  white-space: nowrap;
+  transition: background 0.25s var(--ease), color 0.25s var(--ease),
+    border-color 0.25s var(--ease), transform 0.25s var(--ease);
+}
+
+.btn:active {
+  transform: scale(0.97);
+}
+
+.btn--solid {
+  background: var(--nu-paper);
+  color: var(--nu-ink);
+}
+
+.btn--solid:hover {
+  background: var(--nu-accent);
+  color: var(--nu-white);
+}
+
+.btn--ghost {
+  border-color: var(--line-strong);
+  color: var(--fg);
+}
+
+.btn--ghost:hover {
+  background: var(--fg);
+  border-color: var(--fg);
+  color: var(--bg);
+}
+
+.arrow {
+  width: 0.8em;
+  height: 0.8em;
+  flex: none;
+  transition: transform 0.3s var(--ease);
+}
+
+a:hover > .arrow {
+  transform: translate(2px, -2px);
+}
+
+/* ---- external links on projects ---- */
+.links {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+}
+
+.links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 44px;
+  font-weight: 500;
+  color: var(--fg);
+  white-space: nowrap;
+  transition: color 0.25s var(--ease), background 0.25s var(--ease),
+    border-color 0.25s var(--ease);
+}
+
+.links a:hover {
+  color: var(--nu-accent-hover);
+}
+
+.links--pill {
+  gap: 0.6rem;
+}
+
+.links--pill a {
+  padding: 0.5rem 1.15rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--nu-radius-chip);
+}
+
+.links--pill a:first-child {
+  background: var(--fg);
+  border-color: var(--fg);
+  color: var(--bg);
+}
+
+.links--pill a:hover {
+  background: var(--nu-accent);
+  border-color: var(--nu-accent);
+  color: var(--nu-white);
+}
+
+/* ---- live indicator ---- */
+.live-dot {
+  display: inline-block;
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 99px;
+  background: var(--nu-accent);
+  animation: nuBlink 1.6s steps(1) infinite;
 }
 
 /* the Nothing "recording" dot — blinks rather than glows */
@@ -293,14 +398,30 @@ button {
   }
 }
 
-/* ---- GSAP reveal hooks: hidden until the section animation runs ---- */
+/* ---- reveal hooks: hidden until lib/reveal.ts brings them in ---- */
 .rv {
   opacity: 0;
+  transform: translateY(28px);
+  transition: opacity 0.8s var(--ease), transform 0.9s var(--ease);
+}
+
+.rv.is-in {
+  opacity: 1;
+  transform: none;
 }
 
 .mask {
   display: block;
   overflow: hidden;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -315,7 +436,7 @@ button {
   /* Nothing animates, so anything that starts hidden must be shown outright. */
   .rv,
   .nav,
-  .hero-title,
+  .hero-word,
   [data-split] {
     opacity: 1 !important;
     transform: none !important;

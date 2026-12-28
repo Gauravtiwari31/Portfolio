@@ -1,7 +1,7 @@
 # Gaurav Tiwari — Portfolio
 
-Personal site of Gaurav Tiwari — backend and distributed systems engineer, B.Tech
-Electronics at RGIPT with a CS minor from IIT Mandi. Built with React, TypeScript,
+Personal site of Gaurav Tiwari — backend and AI/ML engineer, B.Tech Electronics
+at RGIPT with a CS minor from IIT Mandi. Built with React, TypeScript,
 Three.js and GSAP.
 
 **Live:** [portfolio-c5yw.vercel.app](https://portfolio-c5yw.vercel.app/)
@@ -18,18 +18,24 @@ and paper, and rounded widget tiles with hairline borders.
 | | |
 |---|---|
 | **Palette** | Black `#000000` · paper `#F1F0F6` · accent red `#E2201F` |
-| **Display** | Ndot 55 — hero numerals and one phrase per headline |
+| **Numerals** | Ndot 55, and Nothing 5×7 for small live readouts |
 | **Headings** | NType 82 |
-| **Labels / meta** | Nothing 5×7 and NType Mono |
-| **Body** | Inter |
-| **Structure** | Black sections with paper sections (About, Record) for contrast |
+| **Dates and PR numbers** | NType Mono |
+| **Everything else** | Inter |
+| **Structure** | Black sections, with About and Experience on paper for contrast |
 
-The centrepiece is a **blown-glass torus knot wrapped around a glowing core**,
-caged by two counter-rotating chrome rings. The name straddles it: `GAURAV`
-sits behind the glass in dot-matrix, `TIWARI` in front of it, solid.
+Dots mean data, and red means live or the one figure that matters.
 
-A second scene drives the toolkit section — a 14k-point grid displaced by
-layered sine waves with a ripple that chases the pointer.
+The centrepiece is a **blown-glass torus knot wrapped around a glowing core**.
+`GAURAV` is set in dot-matrix beside it, `TIWARI` in front of it, solid.
+
+The signature is the **dot-matrix panel** ([`Matrix.tsx`](./src/components/Matrix.tsx)):
+a canvas that runs small programs from [`glyphs.ts`](./src/lib/glyphs.ts). Each one
+acts out something true about the project beside it, such as fifty clicks racing for
+one seat, an append-only log filling up, or one dot per hundred teams on a leaderboard.
+
+A second 3D scene closes the page: a point grid displaced by layered sine waves,
+with a ripple that chases the pointer.
 
 Both scenes degrade on touch and low-core devices (the transmission pass is
 swapped for an iridescent metal, point density is halved) and only run while
@@ -47,7 +53,7 @@ their section is near the viewport.
 | **Styling** | Vanilla CSS with custom properties |
 
 Scrolling is native — no transform-based smooth-scroll wrapper — so
-`position: sticky` works for the stacked project cards and the timeline rail.
+`position: sticky` works for the stacked project cards.
 
 ---
 
@@ -60,21 +66,22 @@ Scrolling is native — no transform-based smooth-scroll wrapper — so
 │   ├── components/
 │   │   ├── three/          # WebGL scenes (Artifact, WaveField)
 │   │   ├── styles/         # One stylesheet per component
-│   │   ├── Preloader.tsx   # Column-wipe intro + counter
-│   │   ├── Nav.tsx         # Header, mobile sheet, live IST clock
-│   │   ├── Hero.tsx        # Kinetic name + 3D centrepiece
+│   │   ├── Preloader.tsx   # Intro, once per session
+│   │   ├── Nav.tsx         # Floating nav, mobile sheet
+│   │   ├── Hero.tsx        # Name + 3D centrepiece
+│   │   ├── Widgets.tsx     # Live tiles under the hero
+│   │   ├── Matrix.tsx      # Dot-matrix panel
 │   │   ├── Ticker.tsx      # Scroll-reactive marquee
-│   │   ├── About.tsx       # Paper section, stats, status card
-│   │   ├── Capabilities.tsx# Expanding capability rows
-│   │   ├── Timeline.tsx    # Scroll-drawn trajectory rail
-│   │   ├── Work.tsx        # Featured projects: sticky stacked cards, pointer tilt
-│   │   ├── Builds.tsx      # More projects: tile grid + compact index
-│   │   ├── Record.tsx      # Open source, hackathons, achievements
-│   │   ├── Stack.tsx       # Toolkit over the particle field
-│   │   ├── Contact.tsx     # Magnetic email + footer
-│   │   └── Cursor.tsx      # Difference-blend cursor
+│   │   ├── About.tsx       # Statement, stats, four principles
+│   │   ├── Work.tsx        # Featured projects: stacked cards
+│   │   ├── ProjectIndex.tsx# Every other project, filterable
+│   │   ├── Experience.tsx  # Internships, education
+│   │   ├── Record.tsx      # Open source, ratings, hackathons
+│   │   ├── Toolkit.tsx     # Skills
+│   │   ├── Contact.tsx     # Email, links, footer
+│   │   └── Cursor.tsx      # Label that trails the pointer
 │   ├── data/site.ts        # All copy and content in one place
-│   ├── lib/                # GSAP setup + shared reveal animations
+│   ├── lib/                # GSAP setup, reveals, matrix programs
 │   └── index.css           # Design tokens, reset, primitives
 ├── index.html
 └── vite.config.ts
@@ -109,10 +116,11 @@ Available at `http://localhost:5173/`
 
 ## ♿ Accessibility & Performance
 
-- `prefers-reduced-motion` disables the preloader, all reveals, marquee, tilt and magnetic effects
+- `prefers-reduced-motion` skips the intro, reveals and marquee, and holds the matrix panels still
 - WebGL scenes mount via `IntersectionObserver` and unmount when scrolled away
-- Custom cursor and pointer effects are disabled on coarse-pointer devices
-- The preloader has a hard timeout so a background tab can never leave the page locked
+- The mobile menu traps scroll, closes on Escape and leaves the tab order when shut
+- Pointer effects are disabled on touch devices
+- The intro plays once per session and has a hard timeout, so a background tab can never leave the page locked
 
 ---
 

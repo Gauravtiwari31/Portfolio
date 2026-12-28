@@ -1,6 +1,6 @@
 import { useLayoutEffect, useState } from "react";
 import { ScrollTrigger } from "./lib/gsap";
-import { initReveals, refreshOnFonts } from "./lib/reveal";
+import { initReveals, refreshOnResize } from "./lib/reveal";
 
 import Preloader from "./components/Preloader";
 import Cursor from "./components/Cursor";
@@ -8,11 +8,10 @@ import Nav from "./components/Nav";
 import Hero from "./components/Hero";
 import Ticker from "./components/Ticker";
 import About from "./components/About";
-import Capabilities from "./components/Capabilities";
-import Timeline from "./components/Timeline";
 import Work from "./components/Work";
+import Experience from "./components/Experience";
 import Record from "./components/Record";
-import Stack from "./components/Stack";
+import Toolkit from "./components/Toolkit";
 import Contact from "./components/Contact";
 
 const App = () => {
@@ -20,15 +19,18 @@ const App = () => {
 
   useLayoutEffect(() => {
     const cleanupReveals = initReveals();
-    refreshOnFonts();
-    ScrollTrigger.refresh();
-    return cleanupReveals;
+    const cleanupRefresh = refreshOnResize();
+    return () => {
+      cleanupReveals();
+      cleanupRefresh();
+    };
   }, []);
 
   const handleReady = () => {
     setReady(true);
     document.body.classList.add("is-ready");
-    window.scrollTo(0, 0);
+    // honour a link to a section, now that the page can scroll
+    document.getElementById(window.location.hash.slice(1))?.scrollIntoView();
     ScrollTrigger.refresh();
   };
 
@@ -42,11 +44,10 @@ const App = () => {
         <Hero ready={ready} />
         <Ticker />
         <About />
-        <Capabilities />
-        <Timeline />
         <Work />
+        <Experience />
         <Record />
-        <Stack />
+        <Toolkit />
         <Contact />
       </main>
     </>

@@ -1,0 +1,7 @@
+/* The panel takes its lit colour from `color`, so it works on both surfaces. */
+.matrix {
+  display: block;
+  width: 100%;
+  height: auto;
+  color: var(--fg);
+}

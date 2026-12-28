@@ -2,7 +2,24 @@ import { useLayoutEffect, useRef } from "react";
 import { gsap, prefersReducedMotion } from "../lib/gsap";
 import "./styles/preloader.css";
 
-const WORDS = ["BACKEND", "SYSTEMS", "DATA"];
+const WORDS = ["BACKEND", "SYSTEMS", "ML"];
+const SEEN = "intro-seen";
+
+// Storage can be blocked, in which case the intro simply plays.
+const introSeen = () => {
+  try {
+    return sessionStorage.getItem(SEEN) === "1";
+  } catch {
+    return false;
+  }
+};
+const markSeen = () => {
+  try {
+    sessionStorage.setItem(SEEN, "1");
+  } catch {
+    /* nothing to remember */
+  }
+};
 
 const Preloader = ({ onDone }: { onDone: () => void }) => {
   const root = useRef<HTMLDivElement>(null);
@@ -18,10 +35,12 @@ const Preloader = ({ onDone }: { onDone: () => void }) => {
     const finish = () => {
       if (done.current) return;
       done.current = true;
+      markSeen();
       onDoneRef.current();
     };
 
-    if (prefersReducedMotion()) {
+    // The intro is for arriving, not for every reload.
+    if (prefersReducedMotion() || introSeen()) {
       gsap.set(root.current, { display: "none" });
       finish();
       return;
@@ -34,7 +53,7 @@ const Preloader = ({ onDone }: { onDone: () => void }) => {
       if (done.current) return;
       gsap.set(root.current, { display: "none" });
       finish();
-    }, 9000);
+    }, 5000);
 
     const ctx = gsap.context(() => {
       const progress = { v: 0 };
@@ -43,7 +62,7 @@ const Preloader = ({ onDone }: { onDone: () => void }) => {
 
       tl.from(".pre-brand > *", {
         yPercent: 110,
-        duration: 0.9,
+        duration: 0.7,
         stagger: 0.08,
         ease: "expo.out",
       })
@@ -56,7 +75,7 @@ const Preloader = ({ onDone }: { onDone: () => void }) => {
           progress,
           {
             v: 100,
-            duration: 2.4,
+            duration: 1.2,
             ease: "power1.inOut",
             onUpdate: () => {
               const v = Math.round(progress.v);
@@ -67,12 +86,12 @@ const Preloader = ({ onDone }: { onDone: () => void }) => {
           },
           0
         )
-        .to(".pre-rule-fill", { scaleX: 1, duration: 2.4, ease: "power1.inOut" }, 0)
+        .to(".pre-rule-fill", { scaleX: 1, duration: 1.2, ease: "power1.inOut" }, 0)
         // ---- exit ----
         .to(".pre-inner", {
           opacity: 0,
           y: -24,
-          duration: 0.5,
+          duration: 0.35,
           ease: "power2.in",
         })
         .add(finish, "-=0.05")
@@ -80,7 +99,7 @@ const Preloader = ({ onDone }: { onDone: () => void }) => {
           ".pre-col",
           {
             scaleY: 0,
-            duration: 1.05,
+            duration: 0.85,
             ease: "expo.inOut",
             stagger: { each: 0.07, from: "start" },
           },

@@ -1,194 +1,156 @@
+/* Floating tiles rather than a bar: solid black on both surfaces, so nothing
+   behind them can muddy the labels. */
 .nav {
   position: fixed;
-  top: 0;
+  top: clamp(0.75rem, 1.4vw, 1.25rem);
   left: 0;
   right: 0;
   z-index: 900;
   display: flex;
   align-items: center;
-  gap: clamp(1rem, 3vw, 3rem);
-  padding: clamp(0.8rem, 1.4vw, 1.2rem) var(--gut);
+  justify-content: space-between;
+  gap: 1rem;
+  width: 100%;
+  max-width: var(--maxw);
+  margin-inline: auto;
+  padding-inline: var(--gut);
   opacity: 0;
   transform: translateY(-16px);
-  transition: background 0.5s var(--ease), backdrop-filter 0.5s var(--ease),
-    border-color 0.5s var(--ease);
-  border-bottom: 1px solid transparent;
+  pointer-events: none;
 }
 
-.nav.is-stuck {
-  background: rgba(0, 0, 0, 0.78);
-  backdrop-filter: blur(16px) saturate(120%);
-  -webkit-backdrop-filter: blur(16px) saturate(120%);
-  border-bottom-color: var(--line);
+.nav > * {
+  pointer-events: auto;
 }
 
-/* ---- monogram: a small squircle tile ---- */
+.nav-mark,
+.nav-pill,
+.nav-side,
+.nav-burger {
+  height: 48px;
+  background: #0e0e10;
+  color: var(--nu-paper);
+  border: 1px solid var(--nu-border-dark);
+  border-radius: var(--nu-radius-chip);
+}
+
 .nav-mark {
-  position: relative;
   display: grid;
   place-items: center;
-  width: 44px;
-  height: 44px;
+  width: 48px;
   flex: none;
-  border: 1px solid var(--line);
-  border-radius: var(--nu-radius-sm);
-  background: var(--tile);
   font-family: var(--nu-font-heading);
   font-weight: 700;
-  font-size: 0.95rem;
-  letter-spacing: 0;
-  overflow: hidden;
-  transition: border-color 0.4s var(--ease), color 0.4s var(--ease);
-}
-
-.nav-mark::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: var(--nu-paper);
-  transform: translateY(101%);
-  transition: transform 0.5s var(--ease);
-}
-
-.nav-mark span {
-  position: relative;
-  z-index: 1;
+  transition: background 0.25s var(--ease), color 0.25s var(--ease);
 }
 
 .nav-mark:hover {
-  border-color: var(--nu-paper);
+  background: var(--nu-accent);
+  color: var(--nu-white);
+}
+
+/* ---- section links, with a marker that slides under the current one ---- */
+.nav-pill {
+  position: relative;
+  display: flex;
+  align-items: center;
+  padding: 4px;
+}
+
+.nav-pill a {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 100%;
+  padding-inline: clamp(0.8rem, 1.3vw, 1.15rem);
+  border-radius: inherit;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: rgba(241, 240, 246, 0.72);
+  transition: color 0.25s var(--ease);
+}
+
+.nav-pill a:hover {
+  color: var(--nu-white);
+}
+
+.nav-pill a[aria-current] {
   color: var(--nu-ink);
 }
 
-.nav-mark:hover::before {
-  transform: translateY(0);
+.nav-ind {
+  position: absolute;
+  left: 0;
+  top: 4px;
+  bottom: 4px;
+  border-radius: var(--nu-radius-chip);
+  background: var(--nu-paper);
+  transition: transform 0.5s var(--ease), width 0.5s var(--ease), opacity 0.3s var(--ease);
 }
 
-/* ---- links ---- */
-.nav-links {
-  display: flex;
-  align-items: center;
-  gap: clamp(1rem, 2.2vw, 2.25rem);
-  margin-left: auto;
-}
-
-.nav-links a {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 0.45rem;
-  font-family: var(--nu-font-heading);
-  font-weight: 700;
-  font-size: var(--t-label);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--fg-muted);
-  transition: color 0.35s var(--ease);
-}
-
-.nav-links a i {
-  font-style: normal;
-  font-family: var(--nu-font-label);
-  font-size: 0.8rem;
-  letter-spacing: 0.02em;
-  color: var(--fg-faint);
-  transition: color 0.35s var(--ease);
-}
-
-.nav-links a:hover {
-  color: var(--fg);
-}
-
-.nav-links a:hover i {
-  color: var(--nu-accent);
-}
-
-/* roll-up label swap */
-.nav-swap {
-  position: relative;
-  display: block;
-  overflow: hidden;
-  height: 1.15em;
-  line-height: 1.15;
-}
-
-.nav-swap span {
-  display: block;
-  transition: transform 0.45s var(--ease);
-}
-
-.nav-swap span:last-child {
-  color: var(--fg);
-}
-
-.nav-links a:hover .nav-swap span {
-  transform: translateY(-100%);
-}
-
-/* ---- right side ---- */
+/* ---- status and résumé ---- */
 .nav-side {
   display: flex;
   align-items: center;
-  gap: 1.25rem;
-  padding-left: clamp(1rem, 2.2vw, 2.25rem);
-  border-left: 1px solid var(--line);
+  padding: 4px;
+  font-size: 0.9375rem;
+  font-weight: 500;
 }
 
-.nav-status {
+.nav-status,
+.nav-cv {
   display: inline-flex;
   align-items: center;
   gap: 0.55rem;
-  font-family: var(--nu-font-heading);
-  font-weight: 700;
-  font-size: var(--t-label);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--fg-muted);
+  height: 100%;
+  padding-inline: 1rem;
+  border-radius: inherit;
   white-space: nowrap;
 }
 
-.nav-clock {
-  font-family: var(--nu-font-label);
-  font-size: 1.05rem;
-  letter-spacing: 0.04em;
-  color: var(--fg);
-  white-space: nowrap;
+.nav-status {
+  color: rgba(241, 240, 246, 0.72);
+  transition: color 0.25s var(--ease);
 }
 
-.nav-pulse {
-  width: 7px;
-  height: 7px;
-  border-radius: 99px;
+.nav-status:hover {
+  color: var(--nu-white);
+}
+
+.nav-cv {
+  background: var(--nu-paper);
+  color: var(--nu-ink);
+  transition: background 0.25s var(--ease), color 0.25s var(--ease);
+}
+
+.nav-cv:hover {
   background: var(--nu-accent);
-  animation: nuBlink 1.6s steps(1) infinite;
+  color: var(--nu-white);
 }
 
-/* ---- burger: squircle icon button ---- */
+/* ---- burger ---- */
 .nav-burger {
   display: none;
-  width: 44px;
-  height: 44px;
-  margin-left: auto;
-  border: 1px solid var(--line);
-  border-radius: var(--nu-radius-sm);
-  background: var(--tile);
   position: relative;
+  width: 48px;
+  flex: none;
 }
 
 .nav-burger span {
   position: absolute;
-  left: 13px;
+  left: 15px;
   width: 16px;
   height: 1.5px;
   border-radius: 2px;
-  background: var(--fg);
-  transition: transform 0.4s var(--ease), opacity 0.3s var(--ease);
+  background: currentColor;
+  transition: transform 0.4s var(--ease);
 }
 
 .nav-burger span:first-child {
-  top: 18px;
+  top: 19px;
 }
 .nav-burger span:last-child {
-  top: 24px;
+  top: 25px;
 }
 
 .nav-burger.is-open span:first-child {
@@ -203,96 +165,66 @@
   position: fixed;
   inset: 0;
   z-index: 890;
-  background: var(--nu-black);
-  padding: calc(var(--gut) + 64px) var(--gut) var(--gut);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+  gap: 2rem;
+  padding: 6rem var(--gut) max(var(--gut), env(safe-area-inset-bottom));
+  overflow-y: auto;
+  background: var(--nu-black);
   clip-path: inset(0 0 100% 0);
-  transition: clip-path 0.8s var(--ease-io);
-  pointer-events: none;
+  /* hidden, not just clipped: its links must leave the tab order too */
+  visibility: hidden;
+  transition: clip-path 0.6s var(--ease-io), visibility 0s 0.6s;
 }
 
 .nav-sheet.is-open {
-  clip-path: inset(0 0 0 0);
-  pointer-events: auto;
+  clip-path: inset(0);
+  visibility: visible;
+  transition: clip-path 0.6s var(--ease-io), visibility 0s;
 }
 
 .nav-sheet nav {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
-  margin-top: auto;
 }
 
-/* each link is a tile */
 .nav-sheet nav a {
   display: flex;
   align-items: center;
-  gap: 1rem;
+  justify-content: space-between;
+  padding-block: 0.7rem;
+  border-bottom: 1px solid var(--line);
   font-family: var(--nu-font-heading);
   font-weight: 700;
-  font-size: clamp(1.6rem, 7.5vw, 2.6rem);
-  letter-spacing: -0.005em;
-  line-height: 1.1;
-  padding: 0.85rem 1.1rem;
-  background: var(--tile);
-  border: 1px solid var(--line);
-  border-radius: var(--nu-radius);
+  font-size: clamp(2rem, 9.5vw, 3rem);
+  letter-spacing: -0.02em;
+  line-height: 1.15;
   opacity: 0;
-  transform: translateY(24px);
-  transition: opacity 0.6s var(--ease), transform 0.6s var(--ease),
-    border-color 0.35s var(--ease);
+  transform: translateY(20px);
+  transition: opacity 0.5s var(--ease), transform 0.5s var(--ease);
 }
 
 .nav-sheet.is-open nav a {
   opacity: 1;
-  transform: translateY(0);
-}
-
-.nav-sheet nav a i {
-  font-family: var(--nu-font-label);
-  font-style: normal;
-  font-size: 1rem;
-  letter-spacing: 0.02em;
-  color: var(--fg-faint);
-  transition: color 0.35s var(--ease);
-}
-
-.nav-sheet nav a:active {
-  border-color: var(--nu-accent);
-}
-
-.nav-sheet nav a:active i {
-  color: var(--nu-accent);
+  transform: none;
 }
 
 .nav-sheet-foot {
-  margin-top: 2rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-  font-family: var(--nu-font-mono);
-  font-size: var(--t-mono);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--fg-muted);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.6rem;
 }
 
-.nav-sheet-foot div {
-  display: flex;
-  gap: 1.5rem;
-}
-
-/* seven section links leave no room for the status block below this */
 @media (max-width: 1180px) {
-  .nav-side {
+  .nav-status {
     display: none;
   }
 }
 
-@media (max-width: 860px) {
-  .nav-links {
+@media (max-width: 900px) {
+  .nav-pill,
+  .nav-side {
     display: none;
   }
   .nav-burger {

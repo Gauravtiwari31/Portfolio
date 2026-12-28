@@ -1,76 +1,40 @@
 import { useEffect, useRef } from "react";
-import { gsap, isTouch } from "../lib/gsap";
+import { gsap, isTouch, prefersReducedMotion } from "../lib/gsap";
 import "./styles/cursor.css";
 
 /**
- * Two-part cursor: a hard dot that tracks 1:1 and a difference-blended ring
- * that lags behind. Elements opt into states with data-cursor:
- *   data-cursor="link"  -> ring swells
- *   data-cursor="view"  -> ring swells and shows a label
- *   data-cursor="hide"  -> both parts collapse
+ * A label that trails the pointer over project media, where the whole picture
+ * is a link and nothing else says so. Opt in with data-cursor="Label".
  */
 const Cursor = () => {
-  const ring = useRef<HTMLDivElement>(null);
-  const dot = useRef<HTMLDivElement>(null);
-  const label = useRef<HTMLSpanElement>(null);
+  const tag = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
-    if (isTouch()) return;
+    const el = tag.current;
+    if (!el || isTouch()) return;
 
-    const ringEl = ring.current!;
-    const dotEl = dot.current!;
+    const duration = prefersReducedMotion() ? 0 : 0.35;
+    const x = gsap.quickTo(el, "x", { duration, ease: "power3" });
+    const y = gsap.quickTo(el, "y", { duration, ease: "power3" });
 
-    const rx = gsap.quickTo(ringEl, "x", { duration: 0.5, ease: "power3" });
-    const ry = gsap.quickTo(ringEl, "y", { duration: 0.5, ease: "power3" });
-    const dx = gsap.quickTo(dotEl, "x", { duration: 0.1, ease: "power3" });
-    const dy = gsap.quickTo(dotEl, "y", { duration: 0.1, ease: "power3" });
-
-    let visible = false;
     const onMove = (e: PointerEvent) => {
-      if (!visible) {
-        visible = true;
-        gsap.to([ringEl, dotEl], { opacity: 1, duration: 0.3 });
-      }
-      rx(e.clientX);
-      ry(e.clientY);
-      dx(e.clientX);
-      dy(e.clientY);
+      x(e.clientX);
+      y(e.clientY);
+      const host = (e.target as Element | null)?.closest?.<HTMLElement>("[data-cursor]");
+      if (host) el.textContent = host.dataset.cursor!;
+      el.classList.toggle("is-on", !!host);
     };
-
-    const onOver = (e: PointerEvent) => {
-      const target = (e.target as HTMLElement)?.closest?.(
-        "[data-cursor]"
-      ) as HTMLElement | null;
-
-      const mode = target?.dataset.cursor;
-      ringEl.dataset.mode = mode ?? "";
-      if (label.current) label.current.textContent = target?.dataset.label ?? "";
-    };
-
-    const onLeave = () => {
-      visible = false;
-      gsap.to([ringEl, dotEl], { opacity: 0, duration: 0.3 });
-    };
+    const onLeave = () => el.classList.remove("is-on");
 
     window.addEventListener("pointermove", onMove, { passive: true });
-    window.addEventListener("pointerover", onOver, { passive: true });
-    document.addEventListener("pointerleave", onLeave);
-
+    document.documentElement.addEventListener("pointerleave", onLeave);
     return () => {
       window.removeEventListener("pointermove", onMove);
-      window.removeEventListener("pointerover", onOver);
-      document.removeEventListener("pointerleave", onLeave);
+      document.documentElement.removeEventListener("pointerleave", onLeave);
     };
   }, []);
 
-  return (
-    <>
-      <div className="cur-ring" ref={ring} aria-hidden="true">
-        <span className="cur-label" ref={label} />
-      </div>
-      <div className="cur-dot" ref={dot} aria-hidden="true" />
-    </>
-  );
+  return <span className="cur" ref={tag} aria-hidden="true" />;
 };
 
 export default Cursor;

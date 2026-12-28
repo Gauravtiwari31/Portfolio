@@ -1,82 +1,28 @@
-.cur-ring,
-.cur-dot {
+.cur {
   position: fixed;
-  top: 0;
   left: 0;
-  z-index: 9997;
-  pointer-events: none;
-  opacity: 0;
-  will-change: transform;
-}
-
-.cur-ring {
-  width: 40px;
-  height: 40px;
-  margin: -20px 0 0 -20px;
-  border: 1px solid rgba(241, 240, 246, 0.85);
-  border-radius: 99px;
-  mix-blend-mode: difference;
-  display: grid;
-  place-items: center;
-  transition: width 0.4s var(--ease), height 0.4s var(--ease),
-    margin 0.4s var(--ease), background 0.4s var(--ease),
-    border-color 0.4s var(--ease);
-}
-
-.cur-dot {
-  width: 6px;
-  height: 6px;
-  margin: -3px 0 0 -3px;
-  border-radius: 99px;
-  background: var(--nu-accent);
-  transition: opacity 0.3s var(--ease), transform 0.3s var(--ease);
-}
-
-.cur-label {
-  font-family: var(--nu-font-heading);
-  font-weight: 700;
-  font-size: 0.66rem;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--nu-white);
-  opacity: 0;
-  transition: opacity 0.25s var(--ease);
+  top: 0;
+  z-index: 800;
+  margin: 18px 0 0 18px;
+  padding: 0.5rem 1rem;
+  border-radius: var(--nu-radius-chip);
+  background: var(--nu-paper);
+  color: var(--nu-ink);
+  font-size: var(--t-small);
+  font-weight: 500;
+  line-height: 1.2;
   white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s var(--ease);
 }
 
-/* ---- states ---- */
-.cur-ring[data-mode="link"] {
-  width: 74px;
-  height: 74px;
-  margin: -37px 0 0 -37px;
-  background: rgba(241, 240, 246, 0.92);
-  border-color: transparent;
-}
-
-.cur-ring[data-mode="view"] {
-  width: 108px;
-  height: 108px;
-  margin: -54px 0 0 -54px;
-  background: rgba(241, 240, 246, 0.95);
-  border-color: transparent;
-}
-
-.cur-ring[data-mode="view"] .cur-label {
+.cur.is-on {
   opacity: 1;
-  color: var(--nu-black);
-  mix-blend-mode: difference;
-}
-
-.cur-ring[data-mode="hide"] {
-  width: 0;
-  height: 0;
-  margin: 0;
-  border-color: transparent;
 }
 
 @media (hover: none), (pointer: coarse) {
-  .cur-ring,
-  .cur-dot {
+  .cur {
     display: none;
   }
 }

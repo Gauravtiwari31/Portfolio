@@ -1,95 +1,119 @@
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { gsap, scrollToId } from "../lib/gsap";
 import { profile } from "../data/site";
+import Arrow from "./Arrow";
 import "./styles/nav.css";
 
 const LINKS = [
-  { id: "about", n: "01", label: "About" },
-  { id: "capabilities", n: "02", label: "Capabilities" },
-  { id: "path", n: "03", label: "Path" },
-  { id: "work", n: "04", label: "Work" },
-  { id: "record", n: "05", label: "Record" },
-  { id: "stack", n: "06", label: "Toolkit" },
-  { id: "contact", n: "07", label: "Contact" },
+  { id: "about", label: "About" },
+  { id: "work", label: "Work" },
+  { id: "experience", label: "Experience" },
+  { id: "record", label: "Record" },
+  { id: "toolkit", label: "Toolkit" },
+  { id: "contact", label: "Contact" },
 ];
 
 const Nav = ({ ready }: { ready: boolean }) => {
-  const [stuck, setStuck] = useState(false);
+  const pill = useRef<HTMLElement>(null);
   const [open, setOpen] = useState(false);
-  const [clock, setClock] = useState("");
-
-  useEffect(() => {
-    const onScroll = () => setStuck(window.scrollY > window.innerHeight * 0.6);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-
-  useEffect(() => {
-    const tick = () =>
-      setClock(
-        new Intl.DateTimeFormat("en-GB", {
-          hour: "2-digit",
-          minute: "2-digit",
-          timeZone: "Asia/Kolkata",
-        }).format(new Date())
-      );
-    tick();
-    const id = setInterval(tick, 15_000);
-    return () => clearInterval(id);
-  }, []);
+  const [active, setActive] = useState("");
+  const [mark, setMark] = useState({ left: 0, width: 0 });
 
   useEffect(() => {
     if (!ready) return;
     gsap.to(".nav", { opacity: 1, y: 0, duration: 1, ease: "expo.out", delay: 0.35 });
   }, [ready]);
 
+  // The section crossing the middle of the viewport is the current one.
+  useEffect(() => {
+    const io = new IntersectionObserver(
+      (entries) =>
+        entries.forEach((e) => {
+          if (e.isIntersecting) setActive(e.target.id);
+        }),
+      { rootMargin: "-45% 0px -54% 0px" }
+    );
+    document.querySelectorAll("main > section[id]").forEach((s) => io.observe(s));
+    return () => io.disconnect();
+  }, []);
+
+  // Slide the marker under the current link, and keep it there through font
+  // loads and resizes.
+  useLayoutEffect(() => {
+    const nav = pill.current;
+    if (!nav) return;
+    const place = () => {
+      const link = nav.querySelector<HTMLElement>("[aria-current]");
+      if (link) setMark({ left: link.offsetLeft, width: link.offsetWidth });
+    };
+    place();
+    const ro = new ResizeObserver(place);
+    ro.observe(nav);
+    return () => ro.disconnect();
+  }, [active]);
+
+  // While the sheet is open the page behind it stays put; Escape closes it,
+  // and so does growing past the width where the burger exists.
+  useEffect(() => {
+    document.body.classList.toggle("is-locked", open);
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    const wide = window.matchMedia("(min-width: 901px)");
+    const onWide = () => wide.matches && setOpen(false);
+    window.addEventListener("keydown", onKey);
+    wide.addEventListener("change", onWide);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      wide.removeEventListener("change", onWide);
+    };
+  }, [open]);
+
   const go = (e: React.MouseEvent, id: string) => {
     e.preventDefault();
     setOpen(false);
-    scrollToId(id);
+    requestAnimationFrame(() => scrollToId(id));
   };
+
+  const known = LINKS.some((l) => l.id === active);
 
   return (
     <>
-      <header className={`nav ${stuck ? "is-stuck" : ""}`}>
-        <a
-          className="nav-mark"
-          href="#top"
-          data-cursor="link"
-          onClick={(e) => {
-            e.preventDefault();
-            setOpen(false);
-            window.scrollTo({ top: 0, behavior: "smooth" });
-          }}
-          aria-label="Back to top"
-        >
-          <span>GT</span>
+      <header className="nav">
+        <a className="nav-mark" href="#top" onClick={(e) => go(e, "top")} aria-label="Back to top">
+          GT
         </a>
 
-        <nav className="nav-links" aria-label="Sections">
+        <nav className="nav-pill" aria-label="Sections" ref={pill}>
+          <span
+            className="nav-ind"
+            aria-hidden="true"
+            style={{
+              width: mark.width,
+              transform: `translateX(${mark.left}px)`,
+              opacity: known ? 1 : 0,
+            }}
+          />
           {LINKS.map((l) => (
             <a
               key={l.id}
               href={`#${l.id}`}
               onClick={(e) => go(e, l.id)}
-              data-cursor="link"
+              aria-current={active === l.id ? "true" : undefined}
             >
-              <i>{l.n}</i>
-              <span className="nav-swap">
-                <span>{l.label}</span>
-                <span>{l.label}</span>
-              </span>
+              {l.label}
             </a>
           ))}
         </nav>
 
         <div className="nav-side">
-          <span className="nav-status">
-            <i className="nav-pulse" />
+          <a className="nav-status" href="#contact" onClick={(e) => go(e, "contact")}>
+            <i className="live-dot" />
             Open to internships
-          </span>
-          <span className="nav-clock">{clock} IST</span>
+          </a>
+          <a className="nav-cv" href={profile.resume} target="_blank" rel="noreferrer">
+            Résumé
+            <Arrow />
+          </a>
         </div>
 
         <button
@@ -97,36 +121,35 @@ const Nav = ({ ready }: { ready: boolean }) => {
           onClick={() => setOpen((o) => !o)}
           aria-label={open ? "Close menu" : "Open menu"}
           aria-expanded={open}
+          aria-controls="nav-sheet"
         >
           <span />
           <span />
         </button>
       </header>
 
-      <div className={`nav-sheet ${open ? "is-open" : ""}`}>
-        <nav>
+      <div className={`nav-sheet ${open ? "is-open" : ""}`} id="nav-sheet">
+        <nav aria-label="Menu">
           {LINKS.map((l, i) => (
             <a
               key={l.id}
               href={`#${l.id}`}
               onClick={(e) => go(e, l.id)}
-              style={{ transitionDelay: `${open ? 0.08 + i * 0.05 : 0}s` }}
+              style={{ transitionDelay: `${open ? 0.1 + i * 0.045 : 0}s` }}
             >
-              <i>{l.n}</i>
               {l.label}
+              {active === l.id && <i className="live-dot" />}
             </a>
           ))}
         </nav>
         <div className="nav-sheet-foot">
-          <a href={`mailto:${profile.email}`}>{profile.email}</a>
-          <div>
-            <a href={profile.github} target="_blank" rel="noreferrer">
-              GitHub
-            </a>
-            <a href={profile.linkedin} target="_blank" rel="noreferrer">
-              LinkedIn
-            </a>
-          </div>
+          <a className="btn btn--solid" href={profile.resume} target="_blank" rel="noreferrer">
+            Résumé
+            <Arrow />
+          </a>
+          <a className="btn btn--ghost" href={`mailto:${profile.email}`}>
+            Email me
+          </a>
         </div>
       </div>
     </>

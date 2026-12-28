@@ -1,6 +1,8 @@
 import { Suspense, lazy, useEffect, useRef, useState } from "react";
 import { gsap, SplitText, prefersReducedMotion, scrollToId } from "../lib/gsap";
 import { profile } from "../data/site";
+import Arrow from "./Arrow";
+import Widgets from "./Widgets";
 import "./styles/hero.css";
 
 const Artifact = lazy(() => import("./three/Artifact"));
@@ -26,34 +28,25 @@ const Hero = ({ ready }: { ready: boolean }) => {
     if (!ready || prefersReducedMotion()) return;
 
     const ctx = gsap.context(() => {
-      const words = gsap.utils.toArray<HTMLElement>(".hero-word-in");
-      const splits = words.map(
-        (w) => new SplitText(w, { type: "chars", mask: "chars" })
-      );
+      const [back, front] = gsap.utils
+        .toArray<HTMLElement>(".hero-word")
+        .map((w) => new SplitText(w, { type: "chars", mask: "chars" }));
 
-      const tl = gsap.timeline({ defaults: { ease: "expo.out" } });
-
-      tl.set(".hero-title", { opacity: 1 })
-        .from(splits[0].chars, {
-          yPercent: 115,
-          duration: 1.35,
-          stagger: 0.045,
-        })
-        .from(
-          splits[1].chars,
-          { yPercent: 115, duration: 1.35, stagger: 0.045 },
-          0.12
-        )
+      gsap
+        .timeline({ defaults: { ease: "expo.out" } })
+        .set(".hero-word", { opacity: 1 })
+        .from(back.chars, { yPercent: 115, duration: 1.3, stagger: 0.045 })
+        .from(front.chars, { yPercent: 115, duration: 1.3, stagger: 0.045 }, 0.12)
         .fromTo(
           ".hero-canvas",
           { opacity: 0, scale: 0.72 },
-          { opacity: 1, scale: 1, duration: 2, ease: "expo.out" },
+          { opacity: 1, scale: 1, duration: 1.8 },
           0.05
         )
         .from(
-          ".hero-rail span, .hero-lede, .hero-actions > *, .hero-scroll",
-          { opacity: 0, y: 26, duration: 1.1, stagger: 0.07 },
-          0.55
+          ".hero-lede, .hero-actions > *, .widget",
+          { opacity: 0, y: 28, duration: 1, stagger: 0.06, clearProps: "transform" },
+          0.45
         );
     }, root);
 
@@ -62,87 +55,53 @@ const Hero = ({ ready }: { ready: boolean }) => {
 
   return (
     <section className="hero" id="top" ref={root}>
-      <div className="hero-grid" aria-hidden="true" />
+      <div className="hero-dots" aria-hidden="true" />
 
-      <div className="hero-canvas" ref={stage} aria-hidden="true">
-        {mount3D && (
-          <Suspense fallback={null}>
-            <Artifact />
-          </Suspense>
-        )}
-      </div>
-
-      <div className="hero-inner shell">
-        <div className="hero-rail hero-rail--top">
-          <span>
-            <i />
-            {profile.headline}
+      <div className="hero-stage shell">
+        <h1 className="hero-title" aria-label="Gaurav Tiwari">
+          <span className="hero-word is-back" aria-hidden="true">
+            {profile.first}
           </span>
-          <span>
-            {profile.location} — {profile.timezone}
-          </span>
-        </div>
-
-        <h1 className="hero-title">
-          <span className="hero-word is-back">
-            <span className="hero-word-in">GAURAV</span>
-          </span>
-          <span className="hero-word is-front">
-            <span className="hero-word-in">TIWARI</span>
+          <span className="hero-word is-front" aria-hidden="true">
+            {profile.last}
           </span>
         </h1>
 
-        <div className="hero-foot">
+        <div className="hero-canvas" ref={stage} aria-hidden="true">
+          {mount3D && (
+            <Suspense fallback={null}>
+              <Artifact />
+            </Suspense>
+          )}
+        </div>
+
+        <div className="hero-intro">
           <p className="hero-lede">
-            I build backends that have to stay correct —{" "}
-            <em className="hl">immutable ledgers, fail-closed checks</em> and
-            payments that can't charge twice.
+            Backend and AI/ML engineer. I build APIs, storage systems and LLM apps{" "}
+            <b>that stay correct</b> when fifty people click at once, the network drops, or the
+            model is wrong.
           </p>
 
           <div className="hero-actions">
             <a
               className="btn btn--solid"
               href="#work"
-              data-cursor="link"
               onClick={(e) => {
                 e.preventDefault();
                 scrollToId("work");
               }}
             >
-              <span>See the work</span>
-              <svg viewBox="0 0 16 16" aria-hidden="true">
-                <path
-                  d="M4 12L12 4M12 4H6M12 4V10"
-                  stroke="currentColor"
-                  strokeWidth="1.4"
-                  fill="none"
-                />
-              </svg>
+              See the work
             </a>
-            <a
-              className="btn btn--ghost"
-              href={profile.resume}
-              target="_blank"
-              rel="noreferrer"
-              data-cursor="link"
-            >
-              <span>Résumé</span>
+            <a className="btn btn--ghost" href={profile.resume} target="_blank" rel="noreferrer">
+              Résumé
+              <Arrow />
             </a>
           </div>
         </div>
-
-        <div className="hero-rail hero-rail--bottom">
-          <span>{profile.education}</span>
-          <span>Est. 2024 — Portfolio 2026</span>
-        </div>
       </div>
 
-      <div className="hero-scroll" aria-hidden="true">
-        <span>Scroll</span>
-        <div className="hero-scroll-bar">
-          <i />
-        </div>
-      </div>
+      <Widgets />
     </section>
   );
 };

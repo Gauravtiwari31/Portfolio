@@ -1,48 +1,33 @@
-import { achievements, hackathons, openSource } from "../data/site";
+import { achievements, counts, hackathons, openSource } from "../data/site";
+import Arrow from "./Arrow";
+import SectionHead from "./SectionHead";
 import "./styles/record.css";
-
-const n = (i: number) => String(i).padStart(2, "0");
-
-const prCount = (status: "merged" | "review") =>
-  openSource
-    .filter((c) => c.status === status)
-    .reduce((sum, c) => sum + c.prs.length, 0);
 
 const Record = () => {
   return (
-    <section className="sec sec--paper record" id="record">
+    <section className="sec record" id="record">
       <div className="shell">
-        <div className="eyebrow">
-          <b>05</b> <span>On the record</span>
-        </div>
-
-        <h2 className="record-head" data-split>
-          Merged, ranked, <em className="hl">on the record.</em>
-        </h2>
+        <SectionHead
+          title="On the record"
+          note="Code that other maintainers merged, competitions with a leaderboard, and ratings you can look up."
+        />
 
         <div className="record-grid">
-          <div className="record-tile record-oss rv">
-            <div className="record-tile-head">
+          <div className="tile oss rv">
+            <div className="tile-head">
               <h3>Open source</h3>
               <span>
-                {prCount("merged")} merged · {prCount("review")} in review
+                {counts.merged} merged, {counts.inReview} in review
               </span>
             </div>
 
-            <ul className="oss-list">
+            <ul>
               {openSource.map((c) => (
                 <li key={c.repo}>
                   <div className="oss-top">
-                    <a
-                      className="oss-repo"
-                      href={c.href}
-                      target="_blank"
-                      rel="noreferrer"
-                      data-cursor="link"
-                    >
+                    <a href={c.href} target="_blank" rel="noreferrer">
                       {c.repo}
                     </a>
-                    {c.note && <span className="oss-note">{c.note}</span>}
                     <span className={`oss-status is-${c.status}`}>
                       {c.status === "merged" ? "Merged" : "In review"}
                     </span>
@@ -50,13 +35,7 @@ const Record = () => {
                   <p>{c.summary}</p>
                   <div className="oss-prs">
                     {c.prs.map((pr) => (
-                      <a
-                        key={pr}
-                        href={`${c.href}/pull/${pr}`}
-                        target="_blank"
-                        rel="noreferrer"
-                        data-cursor="link"
-                      >
+                      <a key={pr} href={`${c.href}/pull/${pr}`} target="_blank" rel="noreferrer">
                         #{pr}
                       </a>
                     ))}
@@ -66,57 +45,54 @@ const Record = () => {
             </ul>
           </div>
 
-          <div className="record-tile record-hack rv" data-rv-delay="0.08">
-            <div className="record-tile-head">
-              <h3>Hackathons &amp; competitions</h3>
-              <span>{hackathons.length} events</span>
-            </div>
-
-            <ol className="hack-list">
-              {hackathons.map((h, i) => (
-                <li key={h.event}>
-                  <i>{n(i + 1)}</i>
-                  <div>
-                    <strong>{h.event}</strong>
-                    <span>{h.result}</span>
-                    <em>{h.role}</em>
-                  </div>
-                </li>
-              ))}
-            </ol>
+          <div className="ratings">
+            {achievements.map((a, i) => {
+              const body = (
+                <>
+                  <span className="rating-title">
+                    {a.title}
+                    {a.href && <Arrow />}
+                  </span>
+                  <b>{a.value}</b>
+                  <p>{a.body}</p>
+                </>
+              );
+              return a.href ? (
+                <a
+                  key={a.title}
+                  className="tile rating rv"
+                  data-rv-delay={i * 0.06}
+                  href={a.href}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  {body}
+                </a>
+              ) : (
+                <div key={a.title} className="tile rating rv" data-rv-delay={i * 0.06}>
+                  {body}
+                </div>
+              );
+            })}
           </div>
-
-          {achievements.map((a, i) => {
-            const body = (
-              <>
-                <span className="ach-title">
-                  {a.title}
-                  {a.href && <i aria-hidden="true">↗</i>}
-                </span>
-                <b className="ach-v">{a.value}</b>
-                <p>{a.body}</p>
-              </>
-            );
-            const delay = `${0.06 * i}`;
-            return a.href ? (
-              <a
-                key={a.title}
-                className="record-tile ach rv"
-                data-rv-delay={delay}
-                href={a.href}
-                target="_blank"
-                rel="noreferrer"
-                data-cursor="link"
-              >
-                {body}
-              </a>
-            ) : (
-              <div key={a.title} className="record-tile ach rv" data-rv-delay={delay}>
-                {body}
-              </div>
-            );
-          })}
         </div>
+
+        <div className="hack-head">
+          <h3>Hackathons and competitions</h3>
+          <span>
+            {hackathons.length} entries, {counts.teamsLed} as team lead
+          </span>
+        </div>
+        <ul className="hack">
+          {hackathons.map((h) => (
+            <li key={h.event} className={h.placed ? "is-placed" : ""}>
+              <strong>{h.event}</strong>
+              <span className="hack-result">{h.result}</span>
+              <span className="hack-entry">{h.entry}</span>
+              <span className="hack-lead">{h.lead ? "Team lead" : ""}</span>
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   );

@@ -1,139 +1,103 @@
-import { useLayoutEffect, useRef } from "react";
-import { gsap, isTouch, prefersReducedMotion } from "../lib/gsap";
+import { Suspense, lazy, useEffect, useRef, useState } from "react";
+import { scrollToId } from "../lib/gsap";
 import { profile } from "../data/site";
+import Arrow from "./Arrow";
 import "./styles/contact.css";
+
+const WaveField = lazy(() => import("./three/WaveField"));
+
+const ELSEWHERE = [
+  { label: "GitHub", href: profile.github },
+  { label: "LinkedIn", href: profile.linkedin },
+  { label: "LeetCode", href: profile.leetcode },
+  { label: "CodeChef", href: profile.codechef },
+  { label: "Résumé", href: profile.resume },
+];
 
 const Contact = () => {
   const root = useRef<HTMLElement>(null);
+  const [live, setLive] = useState(false);
+  const [copied, setCopied] = useState(false);
 
-  useLayoutEffect(() => {
-    if (prefersReducedMotion() || isTouch()) return;
-
-    const listeners: Array<() => void> = [];
-
-    const ctx = gsap.context(() => {
-      gsap.utils.toArray<HTMLElement>("[data-magnetic]").forEach((el) => {
-        const x = gsap.quickTo(el, "x", { duration: 0.6, ease: "power3" });
-        const y = gsap.quickTo(el, "y", { duration: 0.6, ease: "power3" });
-
-        const move = (e: PointerEvent) => {
-          const r = el.getBoundingClientRect();
-          x((e.clientX - (r.left + r.width / 2)) * 0.28);
-          y((e.clientY - (r.top + r.height / 2)) * 0.45);
-        };
-        const reset = () => {
-          x(0);
-          y(0);
-        };
-
-        el.addEventListener("pointermove", move);
-        el.addEventListener("pointerleave", reset);
-        listeners.push(() => {
-          el.removeEventListener("pointermove", move);
-          el.removeEventListener("pointerleave", reset);
-        });
-      });
-    }, root);
-
-    return () => {
-      listeners.forEach((off) => off());
-      ctx.revert();
-    };
+  // The field only runs while it is near the viewport.
+  useEffect(() => {
+    const el = root.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([entry]) => setLive(entry.isIntersecting), {
+      rootMargin: "150px",
+    });
+    io.observe(el);
+    return () => io.disconnect();
   }, []);
 
+  useEffect(() => {
+    if (!copied) return;
+    const id = window.setTimeout(() => setCopied(false), 2000);
+    return () => window.clearTimeout(id);
+  }, [copied]);
+
+  const copy = () =>
+    navigator.clipboard?.writeText(profile.email).then(
+      () => setCopied(true),
+      () => {}
+    );
+
   return (
-    <section className="sec contact" id="contact" ref={root}>
+    <section className="contact" id="contact" ref={root}>
+      <div className="contact-field" aria-hidden="true">
+        {live && (
+          <Suspense fallback={null}>
+            <WaveField />
+          </Suspense>
+        )}
+      </div>
 
-      <div className="shell">
-        <div className="eyebrow">
-          <b>07</b> <span>Contact</span>
-        </div>
-
+      <div className="shell contact-in">
         <h2 className="contact-head" data-split>
-          Got something
-          <br />
-          worth <em className="hl">building?</em>
+          Got something worth building?
         </h2>
 
-        <a
-          className="contact-mail"
-          href={`mailto:${profile.email}`}
-          data-magnetic
-          data-cursor="link"
-        >
-          <span className="contact-mail-in">{profile.email}</span>
-          <svg viewBox="0 0 16 16" aria-hidden="true">
-            <path
-              d="M4 12L12 4M12 4H6M12 4V10"
-              stroke="currentColor"
-              strokeWidth="1.2"
-              fill="none"
-            />
-          </svg>
-        </a>
+        <div className="contact-mail rv">
+          <a href={`mailto:${profile.email}`}>{profile.email}</a>
+          <button onClick={copy} aria-live="polite">
+            {copied ? "Copied" : "Copy"}
+          </button>
+        </div>
 
         <div className="contact-grid">
-          <div className="contact-col rv">
-            <h4>Direct</h4>
-            <a href={`tel:${profile.phone.replace(/\s/g, "")}`}>
-              {profile.phone}
-            </a>
-            <span>{profile.location}</span>
-            <span>{profile.timezone}</span>
-            <span>{profile.languages}</span>
+          <div className="rv">
+            <h3>Available for</h3>
+            <p>
+              <i className="live-dot" />
+              SDE internships
+            </p>
+            <p>Backend, full-stack and ML</p>
+            <p>Remote or relocating</p>
           </div>
-
-          <div className="contact-col rv" data-rv-delay="0.06">
-            <h4>Elsewhere</h4>
-            <a href={profile.github} target="_blank" rel="noreferrer">
-              GitHub <i>↗</i>
-            </a>
-            <a href={profile.linkedin} target="_blank" rel="noreferrer">
-              LinkedIn <i>↗</i>
-            </a>
-            <a href={profile.leetcode} target="_blank" rel="noreferrer">
-              LeetCode <i>↗</i>
-            </a>
-            <a href={profile.codechef} target="_blank" rel="noreferrer">
-              CodeChef <i>↗</i>
-            </a>
-            <a href={profile.resume} target="_blank" rel="noreferrer">
-              Résumé <i>↗</i>
-            </a>
+          <div className="rv" data-rv-delay={0.06}>
+            <h3>Direct</h3>
+            <a href={`tel:${profile.phone.replace(/\s/g, "")}`}>{profile.phone}</a>
+            <p>{profile.location}</p>
+            <p>{profile.languages}</p>
           </div>
-
-          <div className="contact-col rv" data-rv-delay="0.12">
-            <h4>Availability</h4>
-            <span className="contact-avail">
-              <i />
-              Open to SDE internships
-            </span>
-            <span>Backend · Full-stack · ML</span>
-            <span>Remote or relocating</span>
+          <div className="contact-links rv" data-rv-delay={0.12}>
+            <h3>Elsewhere</h3>
+            {ELSEWHERE.map((l) => (
+              <a key={l.label} href={l.href} target="_blank" rel="noreferrer">
+                {l.label}
+                <Arrow />
+              </a>
+            ))}
           </div>
         </div>
       </div>
 
-      <footer className="foot">
-        <div className="shell foot-in">
-          <span>© 2026 Gaurav Tiwari</span>
-          <a
-            className="foot-mid"
-            href={profile.source}
-            target="_blank"
-            rel="noreferrer"
-            data-cursor="link"
-          >
-            Designed &amp; built from scratch — React, Three.js, GSAP ↗
-          </a>
-          <button
-            className="foot-top"
-            onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-            data-cursor="link"
-          >
-            Back to top <i>↑</i>
-          </button>
-        </div>
+      <footer className="foot shell">
+        <span>© 2026 Gaurav Tiwari</span>
+        <a href={profile.source} target="_blank" rel="noreferrer">
+          Built with React, Three.js and GSAP. See the source
+        </a>
+        <button onClick={() => scrollToId("top")}>Back to top ↑</button>
       </footer>
     </section>
   );

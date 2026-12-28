@@ -1,46 +1,81 @@
+/* GAURAV on the first line with the glass to its right; TIWARI on the second,
+   in front of the glass, with the intro tucked into the space it leaves. */
 .hero {
+  --name: min(15.2vw, 26vh, 15rem);
   position: relative;
-  min-height: var(--vh);
   display: flex;
-  align-items: center;
+  flex-direction: column;
+  min-height: var(--vh);
+  padding-top: clamp(5.25rem, 11vh, 7.5rem);
+  padding-bottom: clamp(1.25rem, 3vh, 2rem);
   overflow: hidden;
-  padding-block: clamp(6rem, 12vh, 9rem) clamp(3rem, 8vh, 5rem);
   background: var(--nu-black);
   isolation: isolate;
 }
 
-/* ---- backdrop: dot-matrix field ------------------------------------------ */
-.hero-grid {
+.hero-dots {
   position: absolute;
-  inset: -10%;
-  z-index: 0;
-  background-image: radial-gradient(
-    circle,
-    rgba(241, 240, 246, 0.2) 1px,
-    transparent 1.6px
-  );
-  background-size: clamp(18px, 1.9vw, 26px) clamp(18px, 1.9vw, 26px);
-  -webkit-mask-image: radial-gradient(
-    ellipse 65% 60% at 50% 45%,
-    #000 15%,
-    transparent 78%
-  );
-  mask-image: radial-gradient(
-    ellipse 65% 60% at 50% 45%,
-    #000 15%,
-    transparent 78%
-  );
+  inset: 0;
+  z-index: -1;
+  background-image: radial-gradient(circle, rgba(241, 240, 246, 0.2) 1px, transparent 1.6px);
+  background-size: 24px 24px;
+  -webkit-mask-image: radial-gradient(ellipse 50% 65% at 74% 36%, #000 10%, transparent 80%);
+  mask-image: radial-gradient(ellipse 50% 65% at 74% 36%, #000 10%, transparent 80%);
 }
 
-/* ---- 3D stage ------------------------------------------------------------ */
+.hero-stage {
+  position: relative;
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "back back"
+    "intro front";
+  align-content: center;
+  align-items: end;
+  gap: clamp(0.5rem, 2.5vh, 1.75rem) clamp(1.5rem, 4vw, 4rem);
+}
+
+/* the two words are placed on the stage grid directly */
+.hero-title {
+  display: contents;
+}
+
+.hero-word {
+  display: block;
+  font-family: var(--nu-font-heading);
+  font-weight: 700;
+  font-size: var(--name);
+  line-height: 0.88;
+  white-space: nowrap;
+  opacity: 0;
+}
+
+.hero-word.is-back {
+  grid-area: back;
+  z-index: 1;
+  font-family: var(--nu-font-display);
+  font-weight: 400;
+  letter-spacing: 0;
+  color: rgba(241, 240, 246, 0.8);
+}
+
+.hero-word.is-front {
+  grid-area: front;
+  z-index: 3;
+  letter-spacing: -0.02em;
+  text-shadow: 0 0 60px rgba(0, 0, 0, 0.55);
+}
+
 .hero-canvas {
   position: absolute;
-  left: 50%;
-  top: 50%;
   z-index: 2;
-  width: min(720px, 84vw);
-  height: min(540px, 64vh);
-  transform: translate(-50%, -50%);
+  /* far enough right that the glass clears the V */
+  right: calc(var(--gut) - 5.5vw);
+  top: 50%;
+  width: calc(var(--name) * 3.1);
+  height: calc(var(--name) * 3.1);
+  margin-top: calc(var(--name) * -1.85);
   pointer-events: none;
 }
 
@@ -49,284 +84,71 @@
   height: 100% !important;
 }
 
-/* ---- content ------------------------------------------------------------- */
-.hero-inner {
+.hero-intro {
+  grid-area: intro;
   position: relative;
-  width: 100%;
+  z-index: 3;
   display: flex;
   flex-direction: column;
-  gap: clamp(1.25rem, 3.2vh, 2.25rem);
-}
-
-.hero-rail {
-  position: relative;
-  z-index: 3;
-  display: flex;
-  justify-content: space-between;
-  gap: 1rem;
-  font-family: var(--nu-font-mono);
-  font-size: var(--t-mono);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--fg-muted);
-  border-block: 1px solid var(--line);
-  padding-block: 0.75rem;
-}
-
-.hero-rail--bottom {
-  border-bottom: 0;
-}
-
-.hero-rail span {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.6rem;
-}
-
-.hero-rail i {
-  width: 7px;
-  height: 7px;
-  border-radius: 99px;
-  background: var(--nu-accent);
-  animation: nuBlink 1.6s steps(1) infinite;
-}
-
-/* ---- the name ------------------------------------------------------------ */
-.hero-title {
-  display: flex;
-  flex-direction: column;
-  opacity: 0;
-  margin-block: clamp(-0.5rem, -1vh, 0rem);
-}
-
-.hero-word {
-  position: relative;
-  display: block;
-  font-size: var(--t-mega);
-  line-height: 0.86;
-  white-space: nowrap;
-}
-
-/* behind the glass: dot-matrix, so the artifact reads between the dots */
-.hero-word.is-back {
-  z-index: 1;
-  align-self: flex-start;
-  font-family: var(--nu-font-display);
-  font-weight: 400;
-  letter-spacing: 0;
-  color: rgba(241, 240, 246, 0.62);
-}
-
-/* in front of the glass: solid grotesk */
-.hero-word.is-front {
-  z-index: 3;
-  align-self: flex-end;
-  font-family: var(--nu-font-heading);
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  color: var(--nu-paper);
-  text-shadow: 0 8px 60px rgba(0, 0, 0, 0.8);
-}
-
-.hero-word-in {
-  display: block;
-}
-
-/* ---- foot ---------------------------------------------------------------- */
-.hero-foot {
-  position: relative;
-  z-index: 3;
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: clamp(1.5rem, 5vw, 4rem);
-  flex-wrap: wrap;
+  gap: clamp(1rem, 2.6vh, 1.75rem);
+  padding-bottom: calc(var(--name) * 0.09);
 }
 
 .hero-lede {
-  max-width: 42ch;
-  font-size: clamp(1rem, 1.2vw, 1.2rem);
-  line-height: 1.55;
+  max-width: 38ch;
+  font-size: clamp(1.0625rem, 1.3vw, 1.25rem);
+  line-height: 1.5;
   color: var(--fg-muted);
 }
 
-/* body copy — stays on the UI face, just lifted to full contrast */
-.hero-lede .hl {
-  font-family: inherit;
+.hero-lede b {
   font-weight: 500;
-  letter-spacing: inherit;
   color: var(--fg);
 }
 
 .hero-actions {
   display: flex;
-  gap: 0.6rem;
   flex-wrap: wrap;
-}
-
-/* ---- buttons ------------------------------------------------------------- */
-.btn {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
   gap: 0.6rem;
-  min-height: 48px;
-  padding: 0.85rem 1.5rem;
-  border-radius: var(--nu-radius-chip);
-  font-family: var(--nu-font-heading);
-  font-weight: 700;
-  font-size: var(--t-label);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  overflow: hidden;
-  border: 1px solid transparent;
-  transition: color 0.4s var(--ease), border-color 0.4s var(--ease);
 }
 
-.btn span,
-.btn svg {
-  position: relative;
-  z-index: 1;
-}
-
-.btn svg {
-  width: 14px;
-  height: 14px;
-  transition: transform 0.45s var(--ease);
-}
-
-.btn:hover svg {
-  transform: translate(3px, -3px);
-}
-
-.btn::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  transition: transform 0.55s var(--ease);
-}
-
-.btn--solid {
-  color: var(--nu-ink);
-}
-
-.btn--solid::before {
-  background: var(--nu-paper);
-}
-
-.btn--solid:hover {
-  color: var(--nu-white);
-}
-
-/* active state: the accent fill */
-.btn--solid::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: var(--nu-accent);
-  transform: translateY(101%);
-  transition: transform 0.55s var(--ease);
-}
-
-.btn--solid:hover::after {
-  transform: translateY(0);
-}
-
-.btn--ghost {
-  border-color: var(--line-strong);
-  color: var(--fg);
-}
-
-.btn--ghost::before {
-  background: var(--nu-paper);
-  transform: translateY(101%);
-}
-
-.btn--ghost:hover {
-  color: var(--nu-ink);
-  border-color: var(--nu-paper);
-}
-
-.btn--ghost:hover::before {
-  transform: translateY(0);
-}
-
-/* ---- scroll cue ---------------------------------------------------------- */
-.hero-scroll {
-  position: absolute;
-  bottom: clamp(1.25rem, 3vh, 2.25rem);
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 4;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.6rem;
-  font-family: var(--nu-font-label);
-  font-size: 0.8rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--fg-muted);
-}
-
-.hero-scroll-bar {
-  width: 1px;
-  height: 46px;
-  background: var(--line);
-  overflow: hidden;
-}
-
-.hero-scroll-bar i {
-  display: block;
-  width: 100%;
-  height: 45%;
-  background: var(--nu-accent);
-  animation: heroScroll 2.1s var(--ease-io) infinite;
-}
-
-@keyframes heroScroll {
-  0% {
-    transform: translateY(-105%);
-  }
-  55%,
-  100% {
-    transform: translateY(230%);
-  }
-}
-
-/* ---- responsive ---------------------------------------------------------- */
+/* Tablet and phone: the glass gets a row of its own between the two words, so
+   it can't cover the first name or sit under the copy. */
 @media (max-width: 900px) {
+  .hero {
+    --name: 25.4vw;
+    padding-top: 5.5rem;
+  }
+  .hero-stage {
+    flex: none;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "back"
+      "glass"
+      "front"
+      "intro";
+    gap: 0;
+  }
   .hero-canvas {
-    width: 118vw;
-    height: 52vh;
-    top: 46%;
+    grid-area: glass;
+    position: relative;
+    right: auto;
+    top: auto;
+    justify-self: center;
+    width: 84vw;
+    height: 76vw;
+    margin-block: -13vw -21vw;
   }
-  .hero-word.is-back,
   .hero-word.is-front {
-    align-self: center;
+    font-size: 29.4vw;
   }
-  .hero-foot {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-  .hero-rail {
-    font-size: 0.68rem;
-    letter-spacing: 0.04em;
-  }
-  .hero-rail span:last-child {
-    display: none;
-  }
-  .hero-scroll {
-    display: none;
+  .hero-intro {
+    padding-block: 1.75rem 2rem;
   }
 }
 
 @media (max-width: 520px) {
-  .hero-actions {
-    width: 100%;
-  }
   .hero-actions .btn {
     flex: 1;
-    justify-content: center;
   }
 }

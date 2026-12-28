@@ -1,8 +1,9 @@
+import type { GlyphName } from "../lib/glyphs";
+
 export const profile = {
   first: "GAURAV",
   last: "TIWARI",
-  headline: "Backend & Distributed Systems",
-  education: "B.Tech RGIPT · CS Minor IIT Mandi",
+  headline: "Backend & AI/ML Engineering",
   email: "gauravt9431@gmail.com",
   phone: "+91 95805 61706",
   location: "Sultanpur, India",
@@ -19,397 +20,673 @@ export const profile = {
 
 export const tickerWords = [
   "BACKEND ENGINEERING",
-  "DISTRIBUTED SYSTEMS",
-  "DATA PIPELINES",
-  "APPLIED ML",
-  "SECURE BY DEFAULT",
+  "APPLIED AI/ML",
+  "RACE-PROOF TRANSACTIONS",
+  "APPEND-ONLY LOGS",
+  "FAIL-CLOSED CHECKS",
   "OPEN SOURCE",
-];
-
-export const stats = [
-  { value: "4", label: "Hackathon teams led" },
-  { value: "650+", label: "Automated tests across projects" },
-  { value: "12", label: "Projects deployed and live" },
-  { value: "13", label: "Open-source PRs, 5 merged" },
-];
-
-export const capabilities = [
-  {
-    index: "01",
-    title: "Backend & Data",
-    lede: "Services that stay correct.",
-    body: "Async FastAPI and Node.js services on PostgreSQL and MongoDB: authenticated APIs, append-only ledgers enforced by database triggers, idempotent payment flows, and rate limits and circuit breakers in front of anything external. Schema changes ship as migrations, not rewrites.",
-    tags: [
-      "Python",
-      "FastAPI",
-      "Node.js",
-      "Express",
-      "PostgreSQL",
-      "SQLAlchemy",
-      "Prisma",
-      "MongoDB",
-      "Docker",
-      "REST / OpenAPI",
-    ],
-  },
-  {
-    index: "02",
-    title: "Applied ML & AI",
-    lede: "Models score. Rules decide.",
-    body: "Entity resolution over 2.2M records with blocking, retrieval and learned matching; retrieval-augmented tutors grounded in a user's own notes; agents bounded by signed spend mandates. The model ranks and explains, but a deterministic, tested engine makes the call.",
-    tags: [
-      "LightGBM",
-      "PyTorch",
-      "e5 embeddings",
-      "scikit-learn",
-      "XGBoost",
-      "pgvector / RAG",
-      "Gemini & Claude APIs",
-    ],
-  },
-  {
-    index: "03",
-    title: "Security & Reliability",
-    lede: "Fail closed, then prove it.",
-    body: "JWT, OAuth and RBAC, Argon2 sessions, Zod on every request, per-user rate limits and AI budgets, prompt-injection isolation and audit logs. Then tests written to break it: 223 pytest cases on NabhSetu, 177 Vitest cases on SyllabusOS, adversarial agent benchmarks on AgentKart.",
-    tags: [
-      "JWT",
-      "OAuth",
-      "RBAC",
-      "Argon2",
-      "Zod",
-      "Rate limiting",
-      "Audit logging",
-      "pytest",
-      "Vitest",
-      "Jest",
-      "GitHub Actions",
-    ],
-  },
-  {
-    index: "04",
-    title: "Product Interfaces",
-    lede: "The front end, finished.",
-    body: "Next.js and React interfaces with typed data fetching, real charts and admin tooling, plus Canvas and WebGL when the problem is spatial: a Bode-plot and root-locus workbench in Canvas 2D, a Jantar Mantar visualiser in Three.js, and this site.",
-    tags: [
-      "Next.js",
-      "React",
-      "TypeScript",
-      "Tailwind CSS",
-      "TanStack Query",
-      "Zustand",
-      "Recharts",
-      "Three.js",
-    ],
-  },
-];
-
-export const timeline = [
-  {
-    when: "2021 — 2023",
-    role: "Class X & XII, CBSE",
-    org: "MV Convent Inter College, Prayagraj",
-    kind: "School",
-    body: "89% in Class X (2021) and 89% in Class XII (2023). Went on to clear JEE Advanced 2024 at AIR 25,364: top 14% of 180,200 candidates, and one of 48,248 qualifiers nationwide.",
-  },
-  {
-    when: "Aug 2024 — May 2028",
-    role: "B.Tech, Electronics Engineering",
-    org: "Rajiv Gandhi Institute of Petroleum Technology (RGIPT), Amethi",
-    kind: "Education",
-    body: "Core electronics coursework, with the software side built up in parallel: data structures and algorithms, OOP, operating systems, DBMS and computer networks.",
-  },
-  {
-    when: "Aug 2025 — May 2026",
-    role: "Minor, Computer Science Engineering",
-    org: "IIT Mandi · Online",
-    kind: "Education",
-    body: "A formal CS track taken alongside the B.Tech. Coursework included an OS engine in Python covering CPU schedulers, Peterson's and Banker's algorithms, and paging.",
-  },
-  {
-    when: "Nov 2025 — Present",
-    role: "Co-Head, IEEE Student Branch",
-    org: "RGIPT, Amethi",
-    kind: "Leadership",
-    body: "Led 8 volunteers to run 3 technical workshops for 150 students.",
-  },
-  {
-    when: "Mar 2026 — Apr 2026",
-    role: "Tech Intern",
-    org: "Neeyat AI · Remote",
-    kind: "Work",
-    body: "Wrote the technical requirements, API workflows and acceptance criteria for the MCP (Model Context Protocol) server behind KickLoad's AI-driven load testing, giving engineers a fixed spec to build and test against. Broke that spec into 40 scoped tickets and ran the backlog for a cross-functional team across 4 Agile sprints, tracking each ticket through to release.",
-  },
 ];
 
 export type Link = { label: string; href: string };
 
-export type Metric = { value: string; label: string };
+/* ---- Principles ------------------------------------------------------------
+   The four habits named in the CV profile, each tied to the project that
+   implements it. The glyph is a small live demo of the guarantee.            */
 
-export type Project = {
-  id: string;
+export type Principle = {
   title: string;
-  kind: string;
-  /** short tag in the card's top row */
-  event: string;
-  /** team, role and occasion */
-  context: string;
-  summary: string;
-  metrics: Metric[];
-  stack: string[];
-  links: Link[];
-  /** screenshot; projects without a live UI show `flow` instead */
-  image?: string;
-  flow?: { title: string; note: string; steps: FlowStep[] };
+  body: string;
+  project: string;
+  href: string;
+  glyph: GlyphName;
 };
+
+export const principles: Principle[] = [
+  {
+    title: "Race-proof transactions",
+    body: "Fifty people click Join on the last seat. Exactly one gets it, because Postgres decides inside a single transaction.",
+    project: "Lastseat",
+    href: "https://github.com/Gauravtiwari31/Race-proof",
+    glyph: "race",
+  },
+  {
+    title: "Append-only logs",
+    body: "Corrections are new rows, never edits. Database triggers reject every UPDATE and DELETE on the fare ledger.",
+    project: "NabhSetu",
+    href: "https://github.com/Gauravtiwari31/NabhSetu",
+    glyph: "append",
+  },
+  {
+    title: "Deterministic logic around the model",
+    body: "The LLM grades and explains. A unit-tested engine decides what to study next.",
+    project: "SyllabusOS",
+    href: "https://github.com/Gauravtiwari31/SyllabusOS",
+    glyph: "gate",
+  },
+  {
+    title: "Fail-closed checks",
+    body: "When every AI provider is down, the claim goes to a human. It never passes by default.",
+    project: "Countersign",
+    href: "https://github.com/Gauravtiwari31/CounterSign",
+    glyph: "failclosed",
+  },
+];
+
+/* ---- Work ---------------------------------------------------------------- */
+
+export type Metric = { value: string; label: string };
 
 export type FlowStep = { name: string; value: string; label: string };
 
-export const projects: Project[] = [
+type Project = {
+  title: string;
+  kind: string;
+  /** team, role and occasion */
+  context: string;
+  summary: string;
+  stack: string[];
+  links: Link[];
+  /** automated tests, summed for the About stats */
+  tests?: number;
+  image?: string;
+};
+
+export type FeaturedProject = Project & {
+  id: string;
+  metrics: Metric[];
+  /** projects without a live UI run a dot-matrix diagram instead of a shot */
+  diagram?: { glyph: GlyphName; steps: FlowStep[] };
+};
+
+export const projects: FeaturedProject[] = [
   {
-    id: "01",
-    title: "NabhSetu",
-    kind: "Real-time airfare price index",
-    event: "SIH 2026",
-    context: "Team Tarang (6) · Team lead, built the backend",
+    id: "rewards-hub",
+    title: "Rewards Hub",
+    kind: "Digital loyalty cards for cafes and restaurants",
+    context: "Paid project for NexBrix, Australia",
     summary:
-      "A near-real-time price index for Indian domestic airfares, published daily, weekly and monthly through an authenticated API in JSON, CSV and SDMX-JSON. A fail-closed compliance governor gates every collector, and the fare ledger is tamper-evident: Postgres triggers reject every UPDATE and DELETE, and records carry SHA-256 hash chains.",
+      "A Next.js site for customers and owners, a FastAPI and PostgreSQL API, and an Expo app staff use to scan passes at the till. Customers keep one pass for every venue. SMS sign-in codes, per-staff PINs and flags for double stamps keep the counts honest.",
     metrics: [
-      { value: "75/75", label: "Non-permitted fetches blocked" },
-      { value: "1,823", label: "Live fares across 15 cells" },
-      { value: "223", label: "pytest tests" },
+      { value: "60s", label: "Life of a one-time redemption code" },
+      { value: "3", label: "Earning rules an owner can switch between" },
+      { value: "0", label: "Apps a customer has to download" },
     ],
-    stack: ["Python", "FastAPI", "PostgreSQL", "SQLAlchemy", "Playwright", "Docker"],
-    links: [
-      { label: "Live site", href: "https://nabhsetu-tarang-frontend.onrender.com/" },
-      { label: "GitHub", href: "https://github.com/Gauravtiwari31/NabhSetu" },
-    ],
-    image: "/screenshots/nabhsetu.webp",
+    stack: ["Next.js", "Python", "FastAPI", "PostgreSQL", "React Native", "Docker", "Twilio"],
+    links: [{ label: "Live site", href: "https://rewards-hub-phi.vercel.app/" }],
+    image: "/screenshots/rewardshub.webp",
   },
   {
-    id: "02",
-    title: "Amazon ML Challenge 2026",
-    kind: "Business entity resolution",
-    event: "RANK 334",
-    context: "Team Ship It Friday (4) · Team lead",
+    id: "golder",
+    title: "Golder",
+    kind: "Encrypted drive on Telegram",
+    context: "Personal project, open source",
     summary:
-      "Matched noisy business records from India, the US and France (abbreviations, transliterations, trade names, partial addresses) to 2.2M source entities, optimising macro F0.5, where a false merge costs more than a miss. France had no labels, so it was handled by an open-set chain validated leave-one-country-out.",
+      "Turns your own Telegram account into cloud storage with no server: a drive letter on Windows and an Android app that opens the same files. Contents, names and paths are encrypted on the device. A file exists only once its commit record arrives, so a broken upload never appears.",
     metrics: [
-      { value: "334", label: "Rank of 27,000+ teams" },
-      { value: "0.987133", label: "Final leaderboard score" },
-      { value: "3", label: "Countries: India, US, France" },
+      { value: "28", label: "GitHub stars" },
+      { value: "228", label: "pytest tests, on Windows and Linux" },
+      { value: "2 GB+", label: "File size, past Telegram's own limit" },
     ],
-    stack: ["Python", "LightGBM", "PyTorch", "multilingual-e5", "RapidFuzz", "TF-IDF"],
+    stack: ["Python", "asyncio", "Telethon", "SQLite", "WebDAV", "AES-256-GCM", "Java (Android)"],
     links: [
-      {
-        label: "GitHub",
-        href: "https://github.com/Gauravtiwari31/Ship_It_Friday_amazon_MLC_26",
-      },
+      { label: "Download", href: "https://github.com/Gauravtiwari31/golder/releases/latest" },
+      { label: "GitHub", href: "https://github.com/Gauravtiwari31/golder" },
     ],
-    flow: {
-      title: "Pipeline · macro F0.5",
-      note: "Scored by a cross-fitted 3-stage LightGBM cascade and 3 fine-tuned cross-encoders",
+    tests: 228,
+    diagram: {
+      glyph: "chunks",
       steps: [
-        { name: "Blocking", value: "2.2M", label: "Source entities, multi-view TF-IDF" },
-        { name: "Retrieval", value: "4.77", label: "Pairs per entity: fine-tuned e5 + learned filter" },
-        { name: "Matching", value: "0.991", label: "Out-of-fold F0.5 on India and the US" },
+        { name: "Split", value: "32 MB", label: "pieces, so size is not a limit" },
+        { name: "Encrypt", value: "AES-256", label: "GCM, with a passphrase-derived key" },
+        { name: "Commit", value: "1", label: "log record makes the file exist" },
       ],
     },
   },
   {
-    id: "03",
+    id: "lastseat",
+    title: "Lastseat",
+    kind: "Race-proof team formation",
+    context: "Personal project, full-stack engineering challenge",
+    summary:
+      "Hackathon team formation where Postgres enforces every guarantee in one transaction, across any number of servers. Idempotency keys make writes safe to retry, one global lock order avoids deadlocks, and live updates stream through a transactional outbox, NOTIFY and SSE.",
+    metrics: [
+      { value: "1,811", label: "Board reads per second under load" },
+      { value: "114ms", label: "p95 latency with 100 virtual users" },
+      { value: "0", label: "Failures in 326,379 requests" },
+    ],
+    stack: ["TypeScript", "Node.js", "PostgreSQL", "React", "SSE", "Docker", "Grafana", "k6"],
+    links: [
+      { label: "Live site", href: "https://lastseat-b4mi.onrender.com" },
+      { label: "GitHub", href: "https://github.com/Gauravtiwari31/Race-proof" },
+    ],
+    tests: 131,
+    diagram: {
+      glyph: "race",
+      steps: [
+        { name: "Click", value: "50", label: "people press Join at the same moment" },
+        { name: "Decide", value: "1", label: "Postgres transaction settles it" },
+        { name: "Seat", value: "1", label: "person gets in, on any number of servers" },
+      ],
+    },
+  },
+  {
+    id: "amazon-ml",
+    title: "Amazon ML Challenge 2026",
+    kind: "Business entity resolution",
+    context: "Team lead, Ship It Friday (4)",
+    summary:
+      "Matched noisy business records from India, the US and France to 2.2M source entities, optimising macro F0.5, where a false merge costs more than a miss. Pairs are scored by a 3-stage LightGBM cascade and 3 fine-tuned cross-encoders. France had no labels, so it was validated leave-one-country-out.",
+    metrics: [
+      { value: "344", label: "Rank among 29,000+ teams" },
+      { value: "0.987133", label: "Final score" },
+      { value: "3", label: "Countries, one of them unlabelled" },
+    ],
+    stack: ["Python", "LightGBM", "PyTorch", "multilingual-e5", "RapidFuzz", "TF-IDF"],
+    links: [
+      { label: "GitHub", href: "https://github.com/Gauravtiwari31/Ship_It_Friday_amazon_MLC_26" },
+    ],
+    diagram: {
+      glyph: "funnel",
+      steps: [
+        { name: "Block", value: "2.2M", label: "source entities, multi-view TF-IDF" },
+        { name: "Retrieve", value: "4.77", label: "pairs per entity, no recall lost" },
+        { name: "Match", value: "0.991", label: "out-of-fold F0.5, India and US" },
+      ],
+    },
+  },
+  {
+    id: "nabhsetu",
+    title: "NabhSetu",
+    kind: "Real-time airfare price index",
+    context: "Team lead, Team Tarang (6), Smart India Hackathon 2026",
+    summary:
+      "A near-real-time price index for Indian domestic airfares, served as JSON, CSV and SDMX-JSON. A compliance governor checks robots.txt, terms and rate windows before any collector runs. Payloads, records and index runs carry SHA-256 hash chains, so tampering shows.",
+    metrics: [
+      { value: "75/75", label: "Non-permitted fetches blocked" },
+      { value: "1,823", label: "Live fares across 15 route cells" },
+      { value: "223", label: "pytest tests" },
+    ],
+    stack: ["Python", "FastAPI", "PostgreSQL", "SQLAlchemy 2", "Playwright", "React", "Docker"],
+    links: [
+      { label: "Live site", href: "https://nabhsetu-tarang-frontend.onrender.com/" },
+      { label: "GitHub", href: "https://github.com/Gauravtiwari31/NabhSetu" },
+    ],
+    tests: 223,
+    image: "/screenshots/nabhsetu.webp",
+  },
+  {
+    id: "syllabusos",
     title: "SyllabusOS",
     kind: "Adaptive exam-prep platform",
-    event: "HOOLLOW 2026",
-    context: "Team Crazy Coders · Team lead, built it end to end",
+    context: "Team lead, Crazy Coders, Horizon by Hoollow 2026",
     summary:
-      "Turns a syllabus, notes and past papers into a prerequisite concept graph and a daily plan. A deterministic engine on an Elo-style mastery model picks what to study next (the LLM grades and explains but never decides), and the Socratic tutor is grounded in the student's own notes through pgvector.",
+      "Turns a syllabus, notes and past papers into a prerequisite concept graph and a daily plan. One button returns the next concept, a duration and the reason. A Socratic tutor answers from the student's own notes, through pgvector with a BM25 fallback.",
     metrics: [
       { value: "177", label: "Vitest tests, run in CI" },
-      { value: "12s", label: "Timeout to offline mode" },
-      { value: "<30ms", label: "To parse 200 KB of hostile input" },
+      { value: "12s", label: "AI timeout before offline mode" },
+      { value: "1", label: "Button to know what to study next" },
     ],
-    stack: ["Next.js 16", "TypeScript", "PostgreSQL", "pgvector", "Prisma", "Gemini"],
+    stack: ["Next.js 16", "TypeScript", "PostgreSQL", "pgvector", "Prisma 7", "Gemini", "Zod"],
     links: [
       { label: "Live site", href: "https://syllabus-os-gh-cc.vercel.app/" },
       { label: "GitHub", href: "https://github.com/Gauravtiwari31/SyllabusOS" },
     ],
+    tests: 177,
     image: "/screenshots/syllabusos.webp",
-  },
-  {
-    id: "04",
-    title: "Venturo",
-    kind: "Full-stack marketplace",
-    event: "PERSONAL",
-    context: "Personal project · storefront, admin portal and API",
-    summary:
-      "A Create React App storefront rebuilt as a Next.js app plus an admin portal on an Express REST API, with JWT silent refresh, Google OAuth and RBAC. Users moved to PostgreSQL while keeping MongoDB ObjectIds as keys, and Stripe calls carry idempotency keys so a retried webhook cannot double-charge.",
-    metrics: [
-      { value: "11,800", label: "Products served" },
-      { value: "17", label: "Departments" },
-      { value: "0", label: "Orders rewritten in the migration" },
-    ],
-    stack: ["Next.js 16", "TypeScript", "Express", "MongoDB", "PostgreSQL", "Stripe"],
-    links: [
-      { label: "Live site", href: "https://online-commerce-mern-stack-backend.vercel.app/" },
-      { label: "GitHub", href: "https://github.com/Gauravtiwari31/Venturo" },
-    ],
-    image: "/screenshots/venturo.webp",
   },
 ];
 
-export type Build = {
-  title: string;
-  kind: string;
-  context: string;
-  summary: string;
-  stack: string[];
-  links: Link[];
+export const areas = ["AI & ML", "Backend", "Web apps", "Mobile", "Security & systems"] as const;
+
+export type Area = (typeof areas)[number];
+
+export type IndexedProject = Project & {
+  /** the one fact worth reading before opening the row */
+  proof: string;
+  areas: Area[];
 };
 
-export const builds: Build[] = [
+export const moreProjects: IndexedProject[] = [
+  {
+    title: "HiperPulse",
+    kind: "Heart rate from a camera",
+    proof: "Winning project",
+    context: "Team KhattaJoos (4), MLH Hacktoberfest Hack Day with Open Science Labs",
+    summary:
+      "Estimates heart rate from tiny skin-colour changes on the face, or from a fingertip on the camera. Video never leaves the device; the server only receives colour averages. Up to 18 named quality checks run on each result, and the number is hidden when the signal is poor. Experimental, not a medical device.",
+    stack: ["Python", "FastAPI", "NumPy", "SciPy", "MediaPipe", "Gemma 4", "Docker"],
+    links: [
+      { label: "Live", href: "https://hiperpulse-mhj6j.ondigitalocean.app/" },
+      { label: "GitHub", href: "https://github.com/Gauravtiwari31/HiperPulse" },
+    ],
+    tests: 100,
+    areas: ["AI & ML", "Backend"],
+    image: "/screenshots/hiperpulse.webp",
+  },
+  {
+    title: "Countersign",
+    kind: "Brand and claims review for marketing copy",
+    proof: "0.96 precision, 0.92 recall",
+    context: "Team lead, Ship It Friday, We Code Coders hackathon",
+    summary:
+      "Checks marketing copy against a brand's rulebook and approved evidence, then routes it to a second person; nobody can approve their own draft. Code verifies each cited quote word for word, personal data is masked before any call, and every decision goes into a hash-chained audit log. 4 of 4 prompt injections resisted.",
+    stack: ["Python", "FastAPI", "PostgreSQL", "pgvector", "React", "Gemini", "Presidio"],
+    links: [
+      { label: "Live", href: "https://countersign.notwork.world" },
+      { label: "GitHub", href: "https://github.com/Gauravtiwari31/CounterSign" },
+    ],
+    tests: 203,
+    areas: ["AI & ML", "Backend", "Web apps"],
+    image: "/screenshots/countersign.webp",
+  },
+  {
+    title: "Venturo",
+    kind: "Full-stack marketplace",
+    proof: "11,800 products, 17 departments",
+    context: "Personal project",
+    summary:
+      "A Create React App storefront rebuilt as a Next.js app plus an admin portal on an Express API. Users moved to PostgreSQL while keeping MongoDB ObjectIds as keys, so existing carts and orders kept resolving with no data rewrite. Stripe calls carry idempotency keys, so a retried webhook cannot double-charge.",
+    stack: ["Next.js 16", "TypeScript", "Express", "MongoDB", "PostgreSQL", "Stripe", "Jest"],
+    links: [
+      { label: "Live", href: "https://online-commerce-mern-stack-backend.vercel.app/" },
+      { label: "GitHub", href: "https://github.com/Gauravtiwari31/Venturo" },
+    ],
+    areas: ["Web apps", "Backend"],
+    image: "/screenshots/venturo.webp",
+  },
+  {
+    title: "Triage",
+    kind: "Incident management and public status page",
+    proof: "348 tests, 98% line coverage",
+    context: "Personal project",
+    summary:
+      "A small team declares, coordinates and resolves incidents with a timeline that writes itself, and the public status page is derived from the same data; internal notes and names never appear on it. When two people edit the same incident, the second is told instead of overwriting the first.",
+    stack: ["TypeScript", "Express 5", "MongoDB", "React 19", "TanStack Query", "Playwright"],
+    links: [{ label: "GitHub", href: "https://github.com/Gauravtiwari31/triage" }],
+    tests: 348,
+    areas: ["Backend", "Web apps"],
+    image: "/screenshots/triage.webp",
+  },
+  {
+    title: "DoAll",
+    kind: "Offline-first task app for Android",
+    proof: "Signed APK built in CI",
+    context: "Personal project",
+    summary:
+      "Ranks tasks by priority, deadline and schedule, and explains why each one is where it is. Tasks live in on-device SQLite and sync in the background, so it works fully offline. Reminders survive restarts and daylight-saving changes, and refresh tokens rotate with reuse detection.",
+    stack: ["React Native", "TypeScript", "Redux Toolkit", "SQLite", "NestJS", "MongoDB"],
+    links: [
+      { label: "APK", href: "https://github.com/Gauravtiwari31/DoAll/releases/latest" },
+      { label: "GitHub", href: "https://github.com/Gauravtiwari31/DoAll" },
+    ],
+    areas: ["Mobile", "Backend"],
+    image: "/screenshots/doall.webp",
+  },
   {
     title: "AgentKart AI",
     kind: "Agentic commerce platform",
+    proof: "16 of 16 hostile agents contained",
     context: "Personal project",
     summary:
-      "A revenue-growth agent and a gateway where AI buyer agents discover, evaluate and pay through Razorpay Test Mode. Every financial action is bounded by Ed25519-signed spend mandates, budget ceilings and human approval; 16 of 16 adversarial buyer agents contained, +39.7% revenue in a paired A/B simulation, 151 tests.",
-    stack: ["TypeScript", "Node.js", "Next.js", "Razorpay", "Ed25519"],
+      "A revenue-growth agent, and a gateway where AI buyer agents discover, evaluate and pay for products through Razorpay Test Mode. Every financial action is bounded by Ed25519-signed spend mandates, budget ceilings and human approval above a threshold. +39.7% revenue in a paired A/B simulation.",
+    stack: ["TypeScript", "Node.js", "Next.js", "Razorpay", "Gemini / Claude", "Ed25519"],
     links: [
       { label: "Live", href: "https://agent-kart-ai.vercel.app" },
       { label: "GitHub", href: "https://github.com/Gauravtiwari31/AgentKart-AI" },
     ],
+    tests: 151,
+    areas: ["AI & ML", "Web apps"],
+    image: "/screenshots/agentkart.webp",
   },
   {
     title: "Nirnay",
     kind: "PID tuning workbench for humans and AI agents",
-    context: "OpenAI WebMCP Challenge",
+    proof: "Zero dependencies",
+    context: "OpenAI WebMCP Challenge (Devpost)",
     summary:
-      "A person and an AI agent tune the same control loop, with a live step response, Bode plot and root locus. Numerics written from scratch (Durand–Kerner roots, RK4, bisection-refined margins) with 46 tests, and 8 WebMCP tools so the agent reads exact margins instead of estimating from pixels.",
-    stack: ["JavaScript", "Canvas 2D", "WebMCP", "Zero dependencies"],
+      "A person and an AI agent tune the same control loop, with a live step response, Bode plot and root locus. The numerics are written from scratch: a Durand–Kerner root finder, RK4 simulation and bisection-refined margins. 8 WebMCP tools let the agent read exact values instead of estimating from pixels.",
+    stack: ["JavaScript", "Canvas 2D", "WebMCP", "Node test runner"],
     links: [
       { label: "Live", href: "https://gauravtiwari31.github.io/Nirnay/" },
       { label: "GitHub", href: "https://github.com/Gauravtiwari31/Nirnay" },
     ],
+    tests: 46,
+    areas: ["Web apps", "AI & ML"],
+    image: "/screenshots/nirnay.webp",
+  },
+  {
+    title: "CalSci",
+    kind: "Offline scientific calculator and CAS",
+    proof: "Up to 1,000 significant digits",
+    context: "Personal project, PWA and Android",
+    summary:
+      "A full computer algebra system in the browser with no server: integrals, limits, ODEs, matrices, statistics, units and finance, with exact answers first. Each expression is routed to the right engine, SymPy runs in a worker that restarts on timeout, and typed text never becomes code.",
+    stack: ["TypeScript", "Vite", "Pyodide", "SymPy", "Web Workers", "Capacitor"],
+    links: [
+      { label: "Live", href: "https://calsci.gauravt9431.workers.dev" },
+      { label: "GitHub", href: "https://github.com/Gauravtiwari31/CalSci" },
+    ],
+    areas: ["Web apps", "Mobile"],
+    image: "/screenshots/calsci.webp",
+  },
+  {
+    title: "UPI Fraud Rings",
+    kind: "12-class fraud detection",
+    proof: "0.5417 macro-F1",
+    context: "ML Gradient Wars 2026",
+    summary:
+      "Classified 260,582 transactions into 12 types, including linked fraud rings, using receiver, sender and device activity over time and a 16-model blend. Found and corrected heavy noise in the training labels, and made the pipeline reproducible: a fresh clone differed from the submitted file in 2 rows.",
+    stack: ["Python", "LightGBM", "XGBoost", "Polars", "scikit-learn"],
+    links: [{ label: "GitHub", href: "https://github.com/Gauravtiwari31/mlgw-2026" }],
+    areas: ["AI & ML"],
   },
   {
     title: "MeraCodeLikhDo",
-    kind: "Crop monitoring & irrigation advisory",
-    context: "ISRO Bharatiya Antariksh Hackathon 2026 · Team lead",
+    kind: "Crop monitoring and irrigation advisory",
+    proof: "8-day advisories, Hindi and English",
+    context: "Team lead (4), ISRO Bharatiya Antariksh Hackathon 2026",
     summary:
-      "Classifies crops from Sentinel-2, Landsat and MODIS time series and detects moisture stress by fusing optical (NDVI, VCI) and SAR (VV/VH) indices. Issues 8-day irrigation advisories in Hindi and English from FAO-56 water-deficit estimates, rolled up into canal-outlet release priorities.",
-    stack: ["FastAPI", "Earth Engine", "XGBoost", "Next.js", "Mapbox GL"],
+      "Classifies crops from Sentinel-2, Landsat and MODIS time series and detects moisture stress by fusing optical (NDVI, VCI) and SAR (VV/VH) indices at each growth stage. FAO-56 water-deficit estimates become irrigation advisories and canal-outlet release priorities.",
+    stack: ["FastAPI", "Earth Engine", "scikit-learn", "XGBoost", "Next.js 14", "Mapbox GL"],
     links: [
       { label: "Live", href: "https://mera-code-likh-do-isro-bah.vercel.app" },
-      {
-        label: "GitHub",
-        href: "https://github.com/Gauravtiwari31/MeraCodeLikhDo_Isro_BAH_2026",
-      },
+      { label: "GitHub", href: "https://github.com/Gauravtiwari31/MeraCodeLikhDo_Isro_BAH_2026" },
     ],
+    areas: ["AI & ML", "Web apps"],
+    image: "/screenshots/meracode.webp",
   },
   {
     title: "VitalSync",
     kind: "Healthcare management platform",
+    proof: "Patients, doctors and hospitals",
     context: "Personal project",
     summary:
-      "Patients, doctors and hospitals on one platform: appointment booking, real-time OPD queueing, bed allocation and digital records on a normalised PostgreSQL schema. Argon2 session auth, role checks in middleware, Zod on every request, and six external services behind typed server-side interfaces.",
-    stack: ["Next.js", "PostgreSQL", "Prisma", "LiveKit", "Pusher", "Razorpay"],
+      "Appointment booking, real-time OPD queueing, bed allocation and digital records on a normalised PostgreSQL schema. Session auth with Argon2, role checks in middleware, Zod on every request, and 6 external services wrapped behind typed server-side interfaces.",
+    stack: ["Next.js", "PostgreSQL", "Prisma", "Lucia Auth", "LiveKit", "Pusher", "Razorpay"],
     links: [
       { label: "Live", href: "https://vitalsync-six-sand.vercel.app" },
       { label: "GitHub", href: "https://github.com/Gauravtiwari31/VitalSync" },
     ],
+    areas: ["Web apps", "Backend"],
+    image: "/screenshots/vitalsync.webp",
   },
   {
     title: "AI-Powered Network Security Framework",
-    kind: "ML packet-inspection firewall",
+    kind: "Packet-inspection firewall",
+    proof: "7-stage detection pipeline",
     context: "Personal project",
     summary:
-      "A 7-stage detection pipeline (static rules, fragment checks, signature DPI, entropy, behavioural detection, JA3 TLS fingerprinting, flow-level ML) evaluated cheapest-first. Rebuilds 70 CICFlowMeter features from live packets; one core across Linux and Windows, with 61 pytest tests.",
-    stack: ["Python", "Scapy", "scikit-learn", "NetfilterQueue", "WinDivert"],
+      "Static rules, fragment checks, signature DPI, entropy, behavioural detection, JA3 TLS fingerprinting and flow-level ML, evaluated cheapest-first. A flow tracker rebuilds 70 CICFlowMeter features from live packets, with one core across Linux and Windows.",
+    stack: ["Python", "Scapy", "scikit-learn", "NetfilterQueue", "WinDivert", "pytest"],
     links: [
       {
         label: "GitHub",
         href: "https://github.com/Gauravtiwari31/AI-Powered-Network-Security-Framework",
       },
     ],
+    tests: 61,
+    areas: ["Security & systems", "AI & ML"],
   },
   {
     title: "BiztelAI",
     kind: "Manufacturing document digitisation",
+    proof: "8 fields per handwritten log",
     context: "Take-home assignment",
     summary:
-      "Digitises handwritten production logs: Gemini vision extracts 8 fields per document with per-field confidence, followed by rule-based validation (shift, quantity range, machine code, duplicate work orders), an edit-and-revalidate review flow and a KPI dashboard.",
-    stack: ["FastAPI", "Gemini vision", "PyMuPDF", "SQLite", "React 19"],
+      "Gemini vision reads handwritten production logs with per-field confidence, followed by rule-based validation (shift, quantity range, machine code, duplicate work orders), an edit-and-revalidate review flow and a KPI dashboard.",
+    stack: ["Python", "FastAPI", "Gemini vision", "PyMuPDF", "SQLite", "React 19"],
     links: [
       { label: "Live", href: "https://biztel-ai-workflowsystem-ai-ic81.vercel.app/" },
       { label: "Demo", href: "https://youtu.be/UUyiovga2OQ" },
       { label: "GitHub", href: "https://github.com/Gauravtiwari31/BiztelAI-Workflowsystem-AI" },
     ],
+    areas: ["AI & ML", "Web apps"],
+    image: "/screenshots/biztel.webp",
   },
   {
     title: "AI Customer-Support Agent",
-    kind: "Intent-aware support agent",
-    context: "Take-home assignment · Hiver SDE Intern",
+    kind: "Classifies, replies, escalates",
+    proof: "Built on real @AmazonHelp chats",
+    context: "Take-home assignment, Hiver SDE Intern",
     summary:
-      "Classifies intent, drafts replies and knows when to escalate, built on real @AmazonHelp conversations, with a golden evaluation set, failure analysis, a decision log and an interactive results report.",
-    stack: ["Python", "React 18", "Vite", "Recharts"],
-    links: [
-      { label: "Live", href: "https://hiversdeassigngauravtiwari.vercel.app/" },
-      { label: "GitHub", href: "https://github.com/Gauravtiwari31/hiver_sde_assign_gaurav" },
-    ],
+      "An intent-classifying, reply-generating, escalation-aware support agent, with a golden evaluation set, failure analysis, a decision log and an interactive results report.",
+    stack: ["Python", "React 18", "Vite", "Tailwind", "Recharts"],
+    links: [{ label: "Live", href: "https://hiversdeassigngauravtiwari.vercel.app/" }],
+    areas: ["AI & ML"],
+    image: "/screenshots/hiver.webp",
   },
   {
-    title: "Renping",
-    kind: "Keep-alive and uptime monitor",
-    context: "Personal project",
-    summary:
-      "Keeps free-tier deployments awake by pinging registered URLs every 10 minutes, tracks uptime and response time, and emails an alert when a service stays down for 30 minutes.",
-    stack: ["Next.js 15", "Express", "Prisma", "PostgreSQL", "Docker Compose"],
-    links: [{ label: "GitHub", href: "https://github.com/Gauravtiwari31/ren_ping" }],
+    title: "Except Mummy",
+    kind: "Browser game with an AI bouncer",
+    proof: "Built in one day",
+    context: "Team of 2, Larpathon 2026 (Devpost)",
+    summary: "You write the bouncer a rule. It takes that rule literally.",
+    stack: ["TypeScript", "Cloudflare Workers AI"],
+    links: [
+      { label: "Play", href: "https://play.notwork.world" },
+      { label: "GitHub", href: "https://github.com/Gauravtiwari31/except-mummy" },
+    ],
+    areas: ["Web apps", "AI & ML"],
+    image: "/screenshots/exceptmummy.webp",
   },
-];
-
-export const smallBuilds: { title: string; summary: string; links: Link[] }[] = [
+  {
+    title: "Airwave",
+    kind: "YouTube upload announcer",
+    proof: "Never announces twice",
+    context: "Personal project",
+    summary: "A bot that watches YouTube channels and announces new uploads on Discord and Telegram.",
+    stack: ["Cloudflare Workers", "KV"],
+    links: [
+      { label: "Live", href: "https://airwave.gauravt9431.workers.dev" },
+      { label: "GitHub", href: "https://github.com/Gauravtiwari31/airwave" },
+    ],
+    tests: 43,
+    areas: ["Backend"],
+    image: "/screenshots/airwave.webp",
+  },
+  {
+    title: "Gatekeeper",
+    kind: "Human approval for AI agents",
+    proof: "Fails closed",
+    context: "Personal project",
+    summary: "Holds an agent's action until a person approves it, escalating across Telegram, Discord and email.",
+    stack: ["Python"],
+    links: [{ label: "GitHub", href: "https://github.com/Gauravtiwari31/caspian-gatekeeper" }],
+    tests: 47,
+    areas: ["AI & ML", "Security & systems"],
+  },
+  {
+    title: "Writ",
+    kind: "Signed spending limits for AI agents",
+    proof: "PayPal AI Hackathon 2026",
+    context: "With Harshi Singh",
+    summary: "Agents pay through PayPal only inside a signed limit. Tested against a simulated PayPal.",
+    stack: ["TypeScript"],
+    links: [{ label: "GitHub", href: "https://github.com/Gauravtiwari31/writ" }],
+    areas: ["AI & ML", "Security & systems"],
+  },
+  {
+    title: "DraftMate",
+    kind: "Legal drafting assistant for Indian law",
+    proof: "Citation checks, voice edits",
+    context: "Team of 4",
+    summary: "Drafts legal documents, checks the citations, and takes edits by voice.",
+    stack: ["FastAPI", "React"],
+    links: [{ label: "GitHub", href: "https://github.com/Gauravtiwari31/DraftMate" }],
+    areas: ["AI & ML", "Web apps"],
+  },
   {
     title: "Portfolio Maker",
-    summary: "Client-side résumé-to-portfolio generator with 6 templates, built with Harshi Singh.",
+    kind: "Résumé-to-portfolio generator",
+    proof: "6 templates",
+    context: "With Harshi Singh",
+    summary: "Turns a résumé into a portfolio site, entirely in the browser.",
+    stack: ["JavaScript"],
     links: [
       { label: "Live", href: "https://gauravtiwari31.github.io/Portfolio-Maker/" },
       { label: "GitHub", href: "https://github.com/Gauravtiwari31/Portfolio-Maker" },
     ],
+    areas: ["Web apps"],
+    image: "/screenshots/portfoliomaker.webp",
   },
   {
     title: "Yantr",
-    summary: "3D visualiser for the Jantar Mantar instruments, sized to any location (React, Three.js).",
+    kind: "Jantar Mantar instruments in 3D",
+    proof: "Sized to any location",
+    context: "Personal project",
+    summary: "A 3D visualiser that builds the Jantar Mantar instruments for wherever you are.",
+    stack: ["React", "Three.js"],
     links: [
       { label: "Live", href: "https://yantr.vercel.app" },
       { label: "GitHub", href: "https://github.com/Gauravtiwari31/Yantr" },
     ],
+    areas: ["Web apps"],
+    image: "/screenshots/yantr.webp",
   },
   {
     title: "Smart City OS Engine",
-    summary: "CS-minor coursework: CPU schedulers, Peterson's and Banker's algorithms, and paging in Python.",
+    kind: "Operating-system algorithms",
+    proof: "CS-minor coursework",
+    context: "IIT Mandi",
+    summary: "CPU schedulers, Peterson's and Banker's algorithms, and paging, written in Python.",
+    stack: ["Python"],
     links: [
       { label: "GitHub", href: "https://github.com/Gauravtiwari31/graded_assignment_4_gaurav" },
     ],
-  },
-  {
-    title: "SachetYatri",
-    summary: "Geofencing tourist-safety system with separate tourist, police and ministry apps.",
-    links: [{ label: "GitHub", href: "https://github.com/Gauravtiwari31/geofencing" }],
+    areas: ["Security & systems"],
   },
 ];
+
+/* ---- Experience ----------------------------------------------------------- */
+
+export type Shift = {
+  label: string;
+  from: number;
+  to: number;
+  /** the value at the right-hand end of the dot scale */
+  max: number;
+  unit: string;
+  note: string;
+};
+
+export const currentRole = {
+  org: "Open Science Labs",
+  role: "Open Source Intern",
+  when: "Dec 2026 – Present",
+  where: "Hacktoberfest Internship, remote",
+  body: "Reworked how HiperPulse v3.1 reads the pulse from a camera. It combines the POS method with an adaptive colour mix from the forehead and both cheeks, and uses the wall behind the person as a reference to cancel changing light and camera colour shifts.",
+  shifts: [
+    {
+      label: "Average error",
+      from: 8.2,
+      to: 2.9,
+      max: 10,
+      unit: "bpm",
+      note: "Before quality checks, on 128 simulated recordings",
+    },
+    {
+      label: "Within 5 bpm of the true rate",
+      from: 68,
+      to: 90,
+      max: 100,
+      unit: "%",
+      note: "Share of estimates",
+    },
+    {
+      label: "Pass the quality checks",
+      from: 20,
+      to: 57,
+      max: 100,
+      unit: "%",
+      note: "0.8 bpm average error, none off by more than 5",
+    },
+    {
+      label: "Time to measure",
+      from: 55,
+      to: 47,
+      max: 60,
+      unit: "s",
+      note: "Average length of a measurement",
+    },
+  ] satisfies Shift[],
+};
+
+export const pastRoles = [
+  {
+    org: "NexBrix",
+    role: "Mobile App Developer Intern, React Native",
+    when: "Oct 2026 – Dec 2026",
+    where: "Remote",
+    value: "8",
+    valueLabel: "QA issues resolved",
+    points: [
+      "Built the Android and iOS app for NexBrix's hospitality operations platform, turning Figma designs into timesheet and shift-entry screens on the existing REST API.",
+      "Fixed laggy tab navigation, role-based menu access, bottom-sheet animations, and the keyboard covering form inputs.",
+      "Kept on after a one-week paid trial, and built Rewards Hub as a separate paid product.",
+    ],
+  },
+  {
+    org: "Neeyat AI",
+    role: "Tech Intern",
+    when: "Mar 2026 – Apr 2026",
+    where: "Remote",
+    value: "40",
+    valueLabel: "scoped tickets, 4 sprints",
+    points: [
+      "Wrote the technical requirements, API workflows and acceptance criteria for the MCP server behind KickLoad's AI-driven load testing.",
+      "Broke that spec into tickets and ran the backlog for a cross-functional team, tracking each one through to release.",
+    ],
+  },
+];
+
+export const background = [
+  {
+    when: "Nov 2025 – Present",
+    what: "Co-Head, IEEE Student Branch",
+    where: "RGIPT, Amethi",
+    note: "Led 8 volunteers to run 3 technical workshops for 150 students.",
+  },
+  {
+    when: "Aug 2024 – May 2028",
+    what: "B.Tech, Electronics Engineering",
+    where: "Rajiv Gandhi Institute of Petroleum Technology (RGIPT), Amethi",
+  },
+  {
+    when: "Aug 2025 – May 2026",
+    what: "Minor, Computer Science Engineering",
+    where: "IIT Mandi, online",
+  },
+  {
+    when: "2024",
+    what: "Class XII, CBSE: 89%",
+    where: "MV Convent Inter College, Prayagraj",
+  },
+  {
+    when: "2022",
+    what: "Class X, CBSE: 89%",
+    where: "MV Convent Inter College, Prayagraj",
+  },
+];
+
+/* ---- Record --------------------------------------------------------------- */
 
 export type Contribution = {
   repo: string;
   href: string;
-  note?: string;
   status: "merged" | "review";
   summary: string;
   prs: number[];
 };
 
 export const openSource: Contribution[] = [
+  {
+    repo: "gateweavehq/status",
+    href: "https://github.com/gateweavehq/status",
+    status: "merged",
+    summary:
+      "A plain 500 response instead of a crash page when the config is wrong, an exact 3-second threshold for slow checks, readable status text in light mode, and headline wording.",
+    prs: [46, 47, 49, 50],
+  },
   {
     repo: "tldr-pages/tldr",
     href: "https://github.com/tldr-pages/tldr",
@@ -421,7 +698,7 @@ export const openSource: Contribution[] = [
     repo: "TryCaspian/caspian-sdk",
     href: "https://github.com/TryCaspian/caspian-sdk",
     status: "merged",
-    summary: "TypeScript auto-reply example for the SDK.",
+    summary: "TypeScript auto-reply example for this AI-agent SDK.",
     prs: [49],
   },
   {
@@ -429,112 +706,154 @@ export const openSource: Contribution[] = [
     href: "https://github.com/typeorm/typeorm",
     status: "review",
     summary:
-      "Load eager relations when preloading an entity; load entity files through import when require cannot parse them.",
-    prs: [12795, 12796],
+      "Prevent data loss when a column's length changes, load eager relations when preloading an entity, and load entity files through import when require cannot parse them.",
+    prs: [12770, 12795, 12796],
   },
   {
-    repo: "meshery/meshery",
-    href: "https://github.com/meshery/meshery",
-    note: "CNCF",
+    repo: "othorai/othor-ai",
+    href: "https://github.com/othorai/othor-ai",
     status: "review",
-    summary:
-      "Design force-refetch, a submit guard while pending, serialisable Redux state, and llms.txt for the docs.",
-    prs: [21680, 21685, 21686, 21670],
-  },
-  {
-    repo: "meshery/meshery.io",
-    href: "https://github.com/meshery/meshery.io",
-    note: "CNCF",
-    status: "review",
-    summary: "Link fixes and mobile typography.",
-    prs: [2926, 2927],
+    summary: "Make the demo find its sample databases outside Docker, and report when it cannot.",
+    prs: [284],
   },
 ];
 
-export const hackathons = [
+export type Hackathon = {
+  event: string;
+  result: string;
+  entry: string;
+  lead?: boolean;
+  /** a placing, rather than an entry */
+  placed?: boolean;
+};
+
+export const hackathons: Hackathon[] = [
   {
     event: "Amazon ML Challenge 2026",
-    result: "Rank 334 of 27,000+ teams · score 0.987133",
-    role: "Team lead, Ship It Friday",
+    result: "Rank 344 of 29,000+ teams",
+    entry: "Business entity resolution",
+    lead: true,
+    placed: true,
   },
   {
-    event: "Smart India Hackathon 2026",
-    result: "NabhSetu · MoSPI problem statement SIH26056",
-    role: "Team lead, Team Tarang",
-  },
-  {
-    event: "ISRO Bharatiya Antariksh Hackathon 2026",
-    result: "MeraCodeLikhDo · crop and irrigation advisory",
-    role: "Team lead",
+    event: "MLH Hacktoberfest Hack Day, KodeKurrent S2",
+    result: "Winning project",
+    entry: "HiperPulse, with Open Science Labs",
+    placed: true,
   },
   {
     event: "Horizon by Hoollow 2026",
-    result: "SyllabusOS · AI with Education track",
-    role: "Team lead, Crazy Coders",
+    result: "Qualified for Round 2",
+    entry: "SyllabusOS, AI with Education",
+    lead: true,
   },
   {
-    event: "OpenAI WebMCP Challenge",
-    result: "Nirnay · PID tuning workbench",
-    role: "Devpost",
+    event: "Smart India Hackathon 2026",
+    result: "MoSPI problem statement SIH26056",
+    entry: "NabhSetu",
+    lead: true,
   },
+  {
+    event: "ISRO Bharatiya Antariksh Hackathon 2026",
+    result: "Crop and irrigation advisory",
+    entry: "MeraCodeLikhDo",
+    lead: true,
+  },
+  {
+    event: "We Code Coders",
+    result: "Inkloom AI problem statement",
+    entry: "Countersign",
+    lead: true,
+  },
+  {
+    event: "ML Gradient Wars 2026",
+    result: "0.5417 macro-F1 on 12 classes",
+    entry: "UPI Fraud Rings",
+  },
+  { event: "OpenAI WebMCP Challenge", result: "PID tuning workbench", entry: "Nirnay" },
+  { event: "PayPal AI Hackathon 2026", result: "Signed spending limits", entry: "Writ" },
+  { event: "Larpathon 2026", result: "Browser game, built in one day", entry: "Except Mummy" },
 ];
 
 export const achievements = [
   {
     value: "25,364",
     title: "JEE Advanced 2024",
-    body: "All-India rank: top 14% of 180,200 candidates, one of 48,248 qualifiers nationwide.",
+    body: "All-India rank. Top 14% of 180,200 candidates, one of 48,248 qualifiers.",
   },
   {
     value: "1849",
     title: "LeetCode",
-    body: "Max rating, top 6.5% · 110 problems solved.",
+    body: "Max rating, top 6.5%. 110 problems solved.",
     href: profile.leetcode,
   },
   {
     value: "1640",
     title: "CodeChef",
-    body: "Max rating · 82 problems solved.",
+    body: "Max rating. 82 problems solved.",
     href: profile.codechef,
   },
 ];
 
-export type StackGroup = {
-  title: string;
-  items: string[];
-};
+/* ---- Toolkit --------------------------------------------------------------- */
 
-export const stackGroups: StackGroup[] = [
-  {
-    title: "Languages",
-    items: ["C++", "Python", "TypeScript", "JavaScript", "SQL"],
-  },
-  {
-    title: "Backend",
-    items: ["FastAPI", "Node.js", "Express.js", "Next.js", "REST API design", "OpenAPI / Swagger"],
-  },
-  {
-    title: "Databases",
-    items: ["PostgreSQL", "MongoDB", "SQLite", "pgvector", "Prisma", "SQLAlchemy", "Alembic", "Mongoose"],
-  },
-  {
-    title: "Frontend",
-    items: ["React", "Next.js", "Tailwind CSS", "TanStack Query", "Zustand", "Recharts", "Three.js"],
-  },
+export const toolkit: { title: string; items: string[] }[] = [
   {
     title: "AI / ML",
-    items: ["LightGBM", "scikit-learn", "XGBoost", "e5 embeddings", "RAG", "Gemini & Claude APIs"],
+    items: [
+      "LLM apps (Gemini, Claude)", "RAG", "Embeddings", "MCP tools", "LightGBM", "XGBoost",
+      "scikit-learn", "PyTorch", "NumPy", "SciPy", "Polars",
+    ],
+  },
+  { title: "Languages", items: ["C++", "Python", "TypeScript", "JavaScript", "SQL"] },
+  {
+    title: "Backend and data",
+    items: [
+      "FastAPI", "Node.js", "Express.js", "NestJS", "PostgreSQL", "MongoDB", "SQLite", "pgvector",
+      "Prisma", "SQLAlchemy", "Alembic",
+    ],
   },
   {
-    title: "Security",
-    items: ["JWT", "OAuth", "RBAC", "Argon2", "Rate limiting", "Zod validation", "Idempotency", "Audit logging"],
+    title: "Web and mobile",
+    items: [
+      "React", "Next.js", "React Native", "Expo", "Redux Toolkit", "TanStack Query", "Tailwind CSS",
+    ],
   },
   {
-    title: "DevOps & Testing",
-    items: ["Git", "GitHub Actions", "Docker", "Linux", "Vercel", "Render", "pytest", "Jest", "Supertest", "Vitest", "Playwright"],
+    title: "DevOps and security",
+    items: [
+      "Git", "GitHub Actions", "Docker", "Linux", "Cloudflare Workers", "pytest", "Jest", "Vitest",
+      "Playwright", "k6", "JWT", "OAuth", "RBAC", "AES-GCM",
+    ],
   },
   {
     title: "Fundamentals",
-    items: ["Data structures & algorithms", "OOP", "Operating systems", "DBMS", "Computer networks"],
+    items: ["Data structures and algorithms", "OOP", "Operating systems", "DBMS", "Computer networks"],
   },
+];
+
+/* ---- Counts, derived so they can't drift from the lists above -------------- */
+
+const everyProject: Project[] = [...projects, ...moreProjects];
+
+const countPrs = (status: Contribution["status"]) =>
+  openSource.filter((c) => c.status === status).reduce((sum, c) => sum + c.prs.length, 0);
+
+const testTotal = everyProject.reduce((sum, p) => sum + (p.tests ?? 0), 0);
+
+export const counts = {
+  projects: everyProject.length,
+  live: everyProject.filter((p) => p.links.some((l) => /^(Live|Play)/.test(l.label))).length,
+  /** rounded down to the nearest 50 */
+  tests: `${(Math.floor(testTotal / 50) * 50).toLocaleString("en-US")}+`,
+  merged: countPrs("merged"),
+  inReview: countPrs("review"),
+  teamsLed: hackathons.filter((h) => h.lead).length,
+};
+
+export const stats = [
+  { value: counts.tests, label: "automated tests across projects" },
+  { value: String(counts.live), label: "projects live right now" },
+  { value: String(counts.merged), label: "open-source pull requests merged" },
+  { value: String(counts.teamsLed), label: "hackathon teams led" },
 ];

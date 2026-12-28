@@ -1,0 +1,113 @@
+/* the home-screen row */
+.widgets {
+  position: relative;
+  z-index: 3;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--tile-gap);
+  margin-top: clamp(1.25rem, 4vh, 2.5rem);
+}
+
+.widget {
+  display: flex;
+  flex-direction: column;
+  padding: clamp(1rem, 1.4vw, 1.35rem);
+  background: #0e0e10;
+  border: 1px solid var(--line);
+  border-radius: var(--nu-radius);
+  transition: border-color 0.25s var(--ease), background 0.25s var(--ease);
+}
+
+.widget:hover {
+  background: #161618;
+  border-color: var(--line-strong);
+}
+
+.widget-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  height: clamp(3rem, 4.4vw, 4rem);
+  margin-bottom: clamp(0.75rem, 1.6vh, 1.1rem);
+}
+
+.widget .matrix {
+  width: min(56%, 9.5rem);
+}
+
+.widget-v {
+  font-family: var(--nu-font-display);
+  font-weight: 400;
+  font-size: clamp(2.1rem, 3.3vw, 3.1rem);
+  line-height: 1;
+}
+
+.widget-now {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-family: var(--nu-font-label);
+  font-size: clamp(1.2rem, 1.7vw, 1.5rem);
+}
+
+/* one dot per pull request: filled is merged, outlined is in review */
+.widget-prs {
+  display: grid;
+  grid-template-columns: repeat(7, 11px);
+  gap: 6px;
+}
+
+.widget-prs i {
+  height: 11px;
+  border: 1.5px solid var(--fg-faint);
+  border-radius: 99px;
+}
+
+.widget-prs .is-merged {
+  border-color: var(--fg);
+  background: var(--fg);
+}
+
+.widget strong {
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+.widget-note {
+  font-size: var(--t-small);
+  line-height: 1.4;
+  color: var(--fg-muted);
+}
+
+@media (max-width: 1100px) {
+  .widgets {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 520px) {
+  .widgets {
+    gap: 0.75rem;
+  }
+  .widget-top {
+    gap: 0.6rem;
+    height: 2.75rem;
+  }
+  .widget-v {
+    font-size: 1.9rem;
+  }
+  .widget .matrix {
+    width: 50%;
+  }
+  .widget-prs {
+    grid-template-columns: repeat(7, 8px);
+    gap: 4px;
+  }
+  .widget-prs i {
+    height: 8px;
+  }
+  .widget strong {
+    font-size: 0.9375rem;
+  }
+}

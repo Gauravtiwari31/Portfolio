@@ -1,80 +1,99 @@
 import { gsap, ScrollTrigger, SplitText, prefersReducedMotion } from "./gsap";
 
 /**
- * Scroll-triggered reveals shared by every section.
+ * Reveals shared by every section.
  *
  * Two hooks:
  *   [data-split]  — headline: split to lines, masked, staggered up
  *   .rv           — anything else: fade + rise, honouring data-rv-delay
  *
- * Everything starts at opacity 0 in CSS so the first paint never flashes
- * un-animated content.
+ * Both are driven by IntersectionObserver rather than scroll positions
+ * measured up front: filtering or opening a project row changes the page
+ * height, and stale positions would leave content below it stuck invisible.
  */
-export function initReveals(scope: HTMLElement | Document = document) {
+export function initReveals() {
+  const rv = document.querySelectorAll<HTMLElement>(".rv");
+  const heads = document.querySelectorAll<HTMLElement>("[data-split]");
+
   if (prefersReducedMotion()) {
-    const targets =
-      scope === document
-        ? document.querySelectorAll(".rv, [data-split]")
-        : (scope as HTMLElement).querySelectorAll(".rv, [data-split]");
-    gsap.set(targets, { opacity: 1, clearProps: "transform" });
+    gsap.set([...rv, ...heads], { opacity: 1 });
     return () => {};
   }
 
-  const ctx = gsap.context(() => {
-    // --- headlines -------------------------------------------------------
-    gsap.utils.toArray<HTMLElement>("[data-split]").forEach((el) => {
-      gsap.set(el, { opacity: 1 });
+  const onEnter = new Map<Element, () => void>();
+  const io = new IntersectionObserver(
+    (entries) =>
+      entries.forEach((e) => {
+        if (!e.isIntersecting) return;
+        io.unobserve(e.target);
+        onEnter.get(e.target)?.();
+      }),
+    { rootMargin: "0px 0px -8% 0px" }
+  );
 
-      // autoSplit re-splits on resize / late font loads; returning the tween
-      // from onSplit lets GSAP tear it down and rebuild it cleanly.
-      SplitText.create(el, {
-        type: "lines",
-        mask: "lines",
-        linesClass: "split-line",
-        autoSplit: true,
-        onSplit: (self) =>
-          gsap.from(self.lines, {
-            yPercent: 118,
-            rotate: 2,
-            duration: 1.15,
-            ease: "expo.out",
-            stagger: 0.085,
-            scrollTrigger: {
-              trigger: el,
-              start: "top 88%",
-              once: true,
-            },
-          }),
-      });
+  rv.forEach((el) => {
+    el.style.transitionDelay = `${el.dataset.rvDelay ?? 0}s`;
+    onEnter.set(el, () => {
+      el.classList.add("is-in");
+      // the stagger is for the entrance only; hovers should answer at once
+      el.addEventListener("transitionend", () => (el.style.transitionDelay = ""), { once: true });
+    });
+    io.observe(el);
+  });
+
+  const splits = [...heads].map((el) => {
+    let shown = false;
+    let tween: gsap.core.Tween;
+    gsap.set(el, { opacity: 1 });
+
+    onEnter.set(el, () => {
+      shown = true;
+      tween?.play();
     });
 
-    // --- everything else -------------------------------------------------
-    gsap.utils.toArray<HTMLElement>(".rv").forEach((el) => {
-      const delay = parseFloat(el.dataset.rvDelay ?? "0");
-      gsap.fromTo(
-        el,
-        { opacity: 0, y: 34 },
-        {
-          opacity: 1,
-          y: 0,
-          duration: 1,
-          delay,
-          ease: "power3.out",
-          scrollTrigger: {
-            trigger: el,
-            start: "top 92%",
-            once: true,
-          },
-        }
-      );
+    // autoSplit re-splits on resize and late font loads; returning the tween
+    // from onSplit lets GSAP tear it down and rebuild it cleanly.
+    const split = SplitText.create(el, {
+      type: "lines",
+      mask: "lines",
+      linesClass: "split-line",
+      autoSplit: true,
+      onSplit: (self) =>
+        (tween = gsap.from(self.lines, {
+          yPercent: 118,
+          rotate: 2,
+          duration: 1.15,
+          ease: "expo.out",
+          stagger: 0.085,
+          paused: !shown,
+        })),
     });
-  }, scope as Element);
+    io.observe(el);
+    return split;
+  });
 
-  return () => ctx.revert();
+  return () => {
+    io.disconnect();
+    splits.forEach((s) => s.revert());
+  };
 }
 
-/** Re-measure once webfonts land so split lines sit where they should. */
-export function refreshOnFonts() {
-  if (!("fonts" in document)) return;
-  document.fonts.ready.then(() => ScrollTrigger.refresh());
+/**
+ * Keep the scrubbed triggers honest when the page changes height: late fonts,
+ * filtered projects, an opened row.
+ */
+export function refreshOnResize() {
+  let id = 0;
+  let height = document.body.offsetHeight;
+  const ro = new ResizeObserver(() => {
+    if (document.body.offsetHeight === height) return;
+    height = document.body.offsetHeight;
+    window.clearTimeout(id);
+    id = window.setTimeout(() => ScrollTrigger.refresh(), 200);
+  });
+  ro.observe(document.body);
+  return () => {
+    window.clearTimeout(id);
+    ro.disconnect();
+  };
 }

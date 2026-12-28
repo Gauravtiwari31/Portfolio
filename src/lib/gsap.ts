@@ -18,15 +18,12 @@ export const prefersReducedMotion = () =>
 
 /**
  * Anchor navigation. Native scrolling is used throughout (no transformed
- * smooth-scroll wrapper) so `position: sticky` keeps working in the work
- * and timeline sections.
+ * smooth-scroll wrapper) so `position: sticky` keeps working for the stacked
+ * project cards. The hash is updated so any section can be linked to.
  */
 export const scrollToId = (id: string) => {
   const el = document.getElementById(id);
   if (!el) return;
-  const top = el.getBoundingClientRect().top + window.scrollY;
-  window.scrollTo({
-    top,
-    behavior: prefersReducedMotion() ? "auto" : "smooth",
-  });
+  history.replaceState(null, "", id === "top" ? window.location.pathname : `#${id}`);
+  el.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth" });
 };

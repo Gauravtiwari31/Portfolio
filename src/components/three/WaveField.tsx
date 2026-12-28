@@ -1,6 +1,6 @@
 import { useMemo, useRef } from "react";
 import * as THREE from "three";
-import { Canvas, useFrame } from "@react-three/fiber";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { isTouch } from "../../lib/gsap";
 import { usePointerNDC } from "./usePointerNDC";
 
@@ -32,7 +32,8 @@ const VERT = /* glsl */ `
     vH = w;
 
     vec4 mv = modelViewMatrix * vec4(p, 1.0);
-    gl_PointSize = (13.0 * uPixelRatio) / max(-mv.z, 0.001);
+    // at 13.0 these came out around one pixel on a 1x display, and vanished
+    gl_PointSize = (46.0 * uPixelRatio) / max(-mv.z, 0.001);
     gl_Position = projectionMatrix * mv;
   }
 `;
@@ -56,6 +57,7 @@ function Field({ dense }: { dense: boolean }) {
   const mat = useRef<THREE.ShaderMaterial>(null);
   const pointer = usePointerNDC();
   const target = useRef(new THREE.Vector2(999, 999));
+  const dpr = useThree((s) => s.viewport.dpr);
 
   const cols = dense ? 150 : 84;
   const rows = dense ? 84 : 48;
@@ -79,7 +81,7 @@ function Field({ dense }: { dense: boolean }) {
     () => ({
       uTime: { value: 0 },
       uPointer: { value: new THREE.Vector2(999, 999) },
-      uPixelRatio: { value: Math.min(window.devicePixelRatio, 2) },
+      uPixelRatio: { value: 1 },
       uCold: { value: new THREE.Color("#3a3a3e") },
       uHot: { value: new THREE.Color("#e2201f") },
     }),
@@ -90,6 +92,7 @@ function Field({ dense }: { dense: boolean }) {
     if (!mat.current) return;
     const d = Math.min(dt, 0.1);
     mat.current.uniforms.uTime.value += d;
+    mat.current.uniforms.uPixelRatio.value = dpr;
 
     // project the normalised pointer onto the plane's footprint
     target.current.set(
