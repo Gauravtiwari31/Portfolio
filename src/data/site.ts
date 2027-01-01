@@ -641,7 +641,7 @@ export const pastRoles = [
 
 export const background = [
   {
-    when: "Nov 2025 – Present",
+    when: "Nov 2025 – Aug 2026",
     what: "Co-Head, IEEE Student Branch",
     where: "RGIPT, Amethi",
     note: "Led 8 volunteers to run 3 technical workshops for 150 students.",
