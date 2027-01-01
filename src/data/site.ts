@@ -256,7 +256,7 @@ export const moreProjects: IndexedProject[] = [
       "Estimates heart rate from tiny skin-colour changes on the face, or from a fingertip on the camera. Video never leaves the device; the server only receives colour averages. Up to 18 named quality checks run on each result, and the number is hidden when the signal is poor. Experimental, not a medical device.",
     stack: ["Python", "FastAPI", "NumPy", "SciPy", "MediaPipe", "Gemma 4", "Docker"],
     links: [
-      { label: "Live", href: "https://hiperpulse-mhj6j.ondigitalocean.app/" },
+      { label: "Live", href: "https://hiperpulse-ry1s.onrender.com/" },
       { label: "GitHub", href: "https://github.com/Gauravtiwari31/HiperPulse" },
     ],
     tests: 100,
